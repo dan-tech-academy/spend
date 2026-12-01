@@ -102,6 +102,11 @@ export default function Home() {
             </Animated.Text>
           </Pressable>
           <View style={styles.nav}>
+            <PressableScale
+              style={[styles.navButton, { backgroundColor: theme.fill }]}
+              onPress={() => router.push('/account')}>
+              <Icon ios="person.fill" android="person" size={15} color={theme.text} />
+            </PressableScale>
             <PressableScale style={[styles.navButton, { backgroundColor: theme.fill }]} onPress={() => shift(-1)}>
               <Icon ios="chevron.left" android="chevron_left" size={15} color={theme.text} />
             </PressableScale>

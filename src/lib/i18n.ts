@@ -12,6 +12,16 @@ const strings = {
   note: vi ? 'Ghi chú' : 'Note',
   save: vi ? 'Lưu' : 'Save',
   empty: vi ? 'Chưa có chi tiêu' : 'No expenses',
+  backup: vi ? 'Sao lưu' : 'Back up',
+  restore: vi ? 'Khôi phục' : 'Restore',
+  signOut: vi ? 'Đăng xuất' : 'Sign out',
+  google: vi ? 'Tiếp tục với Google' : 'Continue with Google',
+  apple: vi ? 'Tiếp tục với Apple' : 'Continue with Apple',
+  noBackup: vi ? 'Chưa có bản sao lưu' : 'No backup yet',
+  restoreTitle: vi ? 'Thay dữ liệu trên máy?' : 'Replace data on this device?',
+  cancel: vi ? 'Hủy' : 'Cancel',
+  failed: vi ? 'Không thực hiện được' : 'Something went wrong',
+  expenses: vi ? 'khoản chi' : 'expenses',
   vsLastMonth: vi ? 'so với tháng trước' : 'vs last month',
 };
 
@@ -48,6 +58,12 @@ const dayFmt = new Intl.DateTimeFormat(localeTag, { weekday: 'short', day: 'nume
 export function monthLabel(d: Date) {
   const name = vi ? `Tháng ${d.getMonth() + 1}` : monthFmt.format(d);
   return d.getFullYear() === new Date().getFullYear() ? name : `${name} ${d.getFullYear()}`;
+}
+
+const stampFmt = new Intl.DateTimeFormat(localeTag, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+export function stampLabel(ms: number) {
+  return stampFmt.format(new Date(ms));
 }
 
 export function dayLabel(date: string) {

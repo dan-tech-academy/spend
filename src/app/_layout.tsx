@@ -27,6 +27,16 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: theme.bg },
               }}
             />
+            <Stack.Screen
+              name="account"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: 'fitToContents',
+                sheetGrabberVisible: true,
+                sheetCornerRadius: 36,
+                contentStyle: { backgroundColor: theme.bg },
+              }}
+            />
           </Stack>
           <StatusBar style="auto" />
         </ThemeProvider>

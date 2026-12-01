@@ -60,6 +60,24 @@ export async function deleteExpense(db: SQLiteDatabase, id: number) {
   changed();
 }
 
+export function allExpenses(db: SQLiteDatabase) {
+  return db.getAllAsync<Expense>('SELECT * FROM expenses ORDER BY date, id');
+}
+
+export async function replaceExpenses(db: SQLiteDatabase, rows: Omit<Expense, 'id'>[]) {
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    await tx.runAsync('DELETE FROM expenses');
+    const insert = await tx.prepareAsync('INSERT INTO expenses (amount, category, note, date) VALUES (?, ?, ?, ?)');
+    try {
+      for (const e of rows) await insert.executeAsync(e.amount, e.category, e.note, e.date);
+    } finally {
+      await insert.finalizeAsync();
+    }
+  });
+  pinCurrency();
+  changed();
+}
+
 export function getExpense(db: SQLiteDatabase, id: number) {
   return db.getFirstSync<Expense>('SELECT * FROM expenses WHERE id = ?', id);
 }
