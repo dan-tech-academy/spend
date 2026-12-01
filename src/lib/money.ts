@@ -3,16 +3,12 @@ import Storage from 'expo-sqlite/kv-store';
 
 import { localeTag } from './i18n';
 
-/** Pinned on first launch: stored amounts are in this currency's minor unit. */
-function pinnedCurrency() {
-  const saved = Storage.getItemSync('currency');
-  if (saved) return saved;
-  const detected = getLocales()[0]?.currencyCode ?? 'USD';
-  Storage.setItemSync('currency', detected);
-  return detected;
-}
+const currency = Storage.getItemSync('currency') ?? getLocales()[0]?.currencyCode ?? 'USD';
 
-const currency = pinnedCurrency();
+/** Stored amounts are in this currency's minor unit, so it is fixed once an expense exists. */
+export function pinCurrency() {
+  Storage.setItemSync('currency', currency);
+}
 const fmt = new Intl.NumberFormat(localeTag, { style: 'currency', currency });
 const group = new Intl.NumberFormat(localeTag, { maximumFractionDigits: 0 });
 

@@ -2,7 +2,7 @@ import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { addDays, addMonths, pad, ymd } from './i18n';
-import { decimals } from './money';
+import { decimals, pinCurrency } from './money';
 
 export type Expense = {
   id: number;
@@ -40,6 +40,7 @@ function subscribe(l: () => void) {
 }
 
 export async function saveExpense(db: SQLiteDatabase, e: Omit<Expense, 'id'> & { id?: number }) {
+  pinCurrency();
   if (e.id) {
     await db.runAsync(
       'UPDATE expenses SET amount = ?, category = ?, note = ?, date = ? WHERE id = ?',
