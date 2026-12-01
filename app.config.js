@@ -2,15 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const plist = require('@expo/plist').default;
 
-const iosFile = './GoogleService-Info.plist';
-const androidFile = './google-services.json';
+// EAS builds pass the git-ignored files as file environment variables.
+const iosFile = process.env.GOOGLE_SERVICE_INFO_PLIST ?? './GoogleService-Info.plist';
+const androidFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
 
 /** Firebase settings come from the Google services files, so nothing is duplicated by hand. */
 function firebase() {
-  const has = (f) => fs.existsSync(path.join(__dirname, f));
+  const has = (f) => fs.existsSync(path.resolve(__dirname, f));
   if (!has(iosFile)) return null;
-  const ios = plist.parse(fs.readFileSync(path.join(__dirname, iosFile), 'utf8'));
-  const android = has(androidFile) ? JSON.parse(fs.readFileSync(path.join(__dirname, androidFile), 'utf8')) : null;
+  const ios = plist.parse(fs.readFileSync(path.resolve(__dirname, iosFile), 'utf8'));
+  const android = has(androidFile) ? JSON.parse(fs.readFileSync(path.resolve(__dirname, androidFile), 'utf8')) : null;
   const web = android?.client?.flatMap((c) => c.oauth_client ?? []).find((c) => c.client_type === 3);
   return {
     apiKey: ios.API_KEY,
