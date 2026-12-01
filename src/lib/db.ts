@@ -60,6 +60,10 @@ export async function deleteExpense(db: SQLiteDatabase, id: number) {
   changed();
 }
 
+export function countExpenses(db: SQLiteDatabase) {
+  return db.getFirstSync<{ n: number }>('SELECT COUNT(*) AS n FROM expenses')?.n ?? 0;
+}
+
 export function allExpenses(db: SQLiteDatabase) {
   return db.getAllAsync<Expense>('SELECT * FROM expenses ORDER BY date, id');
 }

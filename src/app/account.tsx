@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
+import { countExpenses } from '@/lib/db';
 import { backup, type BackupInfo, backupInfo, restore } from '@/lib/backup';
 import { signInWithApple, signInWithGoogle, signOut, useUser } from '@/lib/firebase';
 import { stampLabel, t } from '@/lib/i18n';
@@ -21,7 +23,11 @@ export default function Account() {
   const user = useUser();
   const [busy, setBusy] = useState<Busy>(null);
   const [loaded, setLoaded] = useState<{ uid: string; info: BackupInfo | null } | null>(null);
+  const [local, setLocal] = useState(() => countExpenses(db));
   const uid = user?.uid;
+
+  // A restore replaces every expense, so the sheet stays up until it lands.
+  usePreventRemove(busy === 'backup' || busy === 'restore', () => {});
   const info = loaded && loaded.uid === uid ? loaded.info : undefined;
 
   useEffect(() => {
@@ -52,7 +58,13 @@ export default function Account() {
   const confirmRestore = () =>
     Alert.alert(t.restoreTitle, undefined, [
       { text: t.cancel, style: 'cancel' },
-      { text: t.restore, style: 'destructive', onPress: () => run('restore', () => restore(db)) },
+      { text: t.restore, style: 'destructive', onPress: () =>
+          run('restore', async () => {
+            const ok = await restore(db);
+            setLocal(countExpenses(db));
+            return ok;
+          }),
+      },
     ]);
 
   const spinner = (kind: Busy, color: string) => (busy === kind ? <ActivityIndicator color={color} /> : null);
@@ -73,7 +85,7 @@ export default function Account() {
 
           <PressableScale
             to={0.97}
-            disabled={busy !== null && busy !== 'backup'}
+            disabled={local === 0 || (busy !== null && busy !== 'backup')}
             onPress={() => run('backup', async () => uid && setLoaded({ uid, info: await backup(db) }))}
             style={[styles.button, { backgroundColor: theme.text }]}>
             {spinner('backup', theme.bg) ?? <Text style={[styles.label, { color: theme.bg }]}>{t.backup}</Text>}
