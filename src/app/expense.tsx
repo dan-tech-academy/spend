@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   side: { width: 40, alignItems: 'flex-end' },
   date: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
   dateLabel: { fontSize: 16, fontWeight: '600', minWidth: 96, textAlign: 'center' },
-  amountWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  amountWrap: { flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   amount: { fontSize: 60, fontWeight: '700', letterSpacing: -1.5, fontVariant: ['tabular-nums'] },
   symbol: { fontSize: 30, fontWeight: '600', letterSpacing: 0 },
   categories: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, rowGap: 14 },

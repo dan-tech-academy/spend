@@ -31,7 +31,7 @@ export function Keypad({ onKey }: { onKey: (key: string) => void }) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  key: { width: '33.333%', height: 62, alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', height: 248, flexShrink: 1 },
+  key: { width: '33.333%', height: '25%', alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 28, fontWeight: '500', fontVariant: ['tabular-nums'] },
 });
