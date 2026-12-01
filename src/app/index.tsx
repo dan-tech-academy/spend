@@ -43,16 +43,14 @@ export default function Home() {
   const monthKey = `${month.getFullYear()}-${pad(month.getMonth() + 1)}`;
   const data = useMonth(month);
 
-  const { total, perDay, groups, byCategory } = useMemo(() => {
+  const { total, perDay, groups } = useMemo(() => {
     const expenses = data?.expenses ?? [];
     const perDay = Array.from({ length: daysInMonth(month) }, () => 0);
     const groups: { date: string; total: number; items: Expense[] }[] = [];
-    const sums = new Map<string, number>();
     let total = 0;
     for (const e of expenses) {
       total += e.amount;
       perDay[Number(e.date.slice(8)) - 1] += e.amount;
-      sums.set(e.category, (sums.get(e.category) ?? 0) + e.amount);
       const last = groups[groups.length - 1];
       if (last?.date === e.date) {
         last.items.push(e);
@@ -61,11 +59,7 @@ export default function Home() {
         groups.push({ date: e.date, total: e.amount, items: [e] });
       }
     }
-    const byCategory = categories
-      .map((c) => ({ category: c, total: sums.get(c.id) ?? 0 }))
-      .filter((x) => x.total > 0)
-      .sort((a, b) => b.total - a.total);
-    return { total, perDay, groups, byCategory };
+    return { total, perDay, groups };
   }, [data, month]);
 
   const shift = (n: number) => {
@@ -82,6 +76,15 @@ export default function Home() {
         ? `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${Math.abs(delta)}% ${t.vsLastMonth}`
         : ' ';
   const shownGroups = day === null ? groups : groups.filter((g) => g.date === `${monthKey}-${pad(day)}`);
+  const shownTotal = day !== null ? perDay[day - 1] : total;
+  const byCategory = useMemo(() => {
+    const sums = new Map<string, number>();
+    for (const g of shownGroups) for (const e of g.items) sums.set(e.category, (sums.get(e.category) ?? 0) + e.amount);
+    return categories
+      .map((c) => ({ category: c, total: sums.get(c.id) ?? 0 }))
+      .filter((x) => x.total > 0)
+      .sort((a, b) => b.total - a.total);
+  }, [shownGroups]);
   const Enter = direction > 0 ? FadeInRight : FadeInLeft;
 
   return (
@@ -112,19 +115,21 @@ export default function Home() {
         </View>
 
         <AnimatedNumber
-          value={day !== null ? perDay[day - 1] : total}
+          value={shownTotal}
           format={formatMoney}
           style={[styles.total, { color: theme.text }]}
         />
         <Text style={[styles.caption, { color: theme.dim }]}>{caption}</Text>
 
         <Animated.View key={monthKey} entering={Enter.duration(280)} style={styles.chart}>
-          <BarChart values={perDay} today={isCurrent ? now.getDate() : null} selected={day} onSelect={setDay} />
+          <BarChart values={perDay} today={isCurrent ? now.getDate() : null}
+            last={isCurrent ? now.getDate() : perDay.length}
+            selected={day} onSelect={setDay} />
         </Animated.View>
 
         <Segmented options={[t.days, t.categories]} index={tab} onChange={setTab} />
 
-        {data && total === 0 ? (
+        {data && shownTotal === 0 ? (
           <Animated.Text entering={FadeIn.duration(300)} style={[styles.empty, { color: theme.dim }]}>
             {t.empty}
           </Animated.Text>

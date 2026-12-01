@@ -13,24 +13,27 @@ type Props = {
   /** Total per day, index 0 is the 1st. */
   values: number[];
   today: number | null;
+  /** Last selectable day. */
+  last: number;
   selected: number | null;
   onSelect: (day: number | null) => void;
 };
 
-export function BarChart({ values, today, selected, onSelect }: Props) {
+export function BarChart({ values, today, last, selected, onSelect }: Props) {
   const [width, setWidth] = useState(0);
   const max = Math.max(1, ...values);
   const count = values.length;
 
   const pick = (x: number) => {
     const day = Math.max(1, Math.min(count, Math.floor((x / width) * count) + 1));
-    if (day !== selected) {
+    if (day <= last && day !== selected) {
       Haptics.selectionAsync();
       onSelect(day);
     }
   };
   const toggle = (x: number) => {
     const day = Math.max(1, Math.min(count, Math.floor((x / width) * count) + 1));
+    if (day > last) return;
     Haptics.selectionAsync();
     onSelect(day === selected ? null : day);
   };
