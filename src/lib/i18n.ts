@@ -22,6 +22,8 @@ const strings = {
   cancel: vi ? 'Hủy' : 'Cancel',
   failed: vi ? 'Không thực hiện được' : 'Something went wrong',
   expenses: vi ? 'khoản chi' : 'expenses',
+  tagline: vi ? 'Chỉ chi tiêu. Không gì khác.' : 'Just spending. Nothing else.',
+  start: vi ? 'Bắt đầu' : 'Get started',
   vsLastMonth: vi ? 'so với tháng trước' : 'vs last month',
 };
 

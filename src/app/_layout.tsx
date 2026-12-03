@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { Welcome } from '@/components/Welcome';
 import { migrate } from '@/lib/db';
 import { useTheme } from '@/lib/theme';
 
@@ -38,6 +39,7 @@ export default function RootLayout() {
               }}
             />
           </Stack>
+          <Welcome />
           <StatusBar style="auto" />
         </ThemeProvider>
       </SQLiteProvider>
