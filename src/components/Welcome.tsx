@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import Storage from 'expo-sqlite/kv-store';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeInDown,
@@ -19,20 +19,20 @@ import { spring, useTheme } from '@/lib/theme';
 const BARS = [0.34, 0.58, 0.42, 0.8, 0.5, 0.66, 1];
 const HEIGHT = 132;
 
+/** An install that already holds expenses has a pinned currency. */
+export function firstLaunch() {
+  return !Storage.getItemSync('welcomed') && !Storage.getItemSync('currency');
+}
+
 /** Shown once, over the home screen, on the first launch. */
-export function Welcome() {
+export function Welcome({ onDone }: { onDone: () => void }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  // An install that already holds expenses has a pinned currency.
-  const [open, setOpen] = useState(
-    () => !Storage.getItemSync('welcomed') && !Storage.getItemSync('currency'),
-  );
-
-  if (!open) return null;
 
   return (
     <Animated.View
       exiting={FadeOut.duration(320)}
+      accessibilityViewIsModal
       style={[StyleSheet.absoluteFill, styles.screen, { backgroundColor: theme.bg, paddingBottom: insets.bottom + 16 }]}>
       <View style={styles.center}>
         <View style={styles.bars}>
@@ -54,7 +54,7 @@ export function Welcome() {
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             Storage.setItemSync('welcomed', '1');
-            setOpen(false);
+            onDone();
           }}>
           <Text style={[styles.label, { color: theme.bg }]}>{t.start}</Text>
         </PressableScale>
