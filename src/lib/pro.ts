@@ -46,7 +46,13 @@ function connect() {
   connection ??= (async () => {
     if (!(await initConnection())) throw new Error('Store unavailable');
     purchaseUpdatedListener((purchase) => {
-      if (!owned(purchase)) return;
+      if (purchase.productId !== PRO) return;
+      if (purchase.purchaseState !== 'purchased') {
+        // A deferred payment lands later through this listener; stop waiting on it.
+        pending?.(false);
+        pending = null;
+        return;
+      }
       setPro(true);
       finishTransaction({ purchase, isConsumable: false }).catch(() => {});
       pending?.(true);
