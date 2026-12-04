@@ -37,6 +37,11 @@ module.exports = ({ config }) => {
       'expo-apple-authentication',
       ...(fb ? ['@react-native-google-signin/google-signin'] : []),
     ],
-    extra: { ...config.extra, firebase: fb },
+    extra: {
+      ...config.extra,
+      firebase: fb,
+      // RevenueCat public SDK keys; they ship in the app, so they are not secrets.
+      revenuecat: { ios: process.env.REVENUECAT_IOS_KEY, android: process.env.REVENUECAT_ANDROID_KEY },
+    },
   };
 };

@@ -55,6 +55,26 @@ export function useUser() {
   return user;
 }
 
+/** Runs on every sign-in and sign-out, starting with the restored session. */
+export function onUser(listener: (uid: string | null) => void) {
+  return configured ? onAuthStateChanged(firebaseAuth(), (user) => listener(user?.uid ?? null)) : () => {};
+}
+
+/**
+ * The backup rules read Pro from a claim RevenueCat's function sets after a purchase,
+ * so the token is reloaded until the claim shows up.
+ */
+export async function hasClaim(entitlement: string) {
+  const user = firebaseAuth().currentUser;
+  if (!user) return false;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { claims } = await user.getIdTokenResult(attempt > 0);
+    if ((claims.revenueCatEntitlements as string[] | undefined)?.includes(entitlement)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  return false;
+}
+
 export function currentUser() {
   return firebaseAuth().currentUser;
 }

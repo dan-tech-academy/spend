@@ -1,17 +1,20 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { firstLaunch, Welcome } from '@/components/Welcome';
 import { migrate } from '@/lib/db';
+import { onUser } from '@/lib/firebase';
+import { identify } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
 
 export default function RootLayout() {
   const theme = useTheme();
   const [welcome, setWelcome] = useState(firstLaunch);
+  useEffect(() => onUser((uid) => void identify(uid).catch(() => {})), []);
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
 
   return (
@@ -36,6 +39,16 @@ export default function RootLayout() {
               />
               <Stack.Screen
                 name="account"
+                options={{
+                  presentation: 'formSheet',
+                  sheetAllowedDetents: 'fitToContents',
+                  sheetGrabberVisible: true,
+                  sheetCornerRadius: 36,
+                  contentStyle: { backgroundColor: theme.bg },
+                }}
+              />
+              <Stack.Screen
+                name="pro"
                 options={{
                   presentation: 'formSheet',
                   sheetAllowedDetents: 'fitToContents',

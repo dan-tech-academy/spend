@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { usePreventRemove } from 'expo-router';
+import { router, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, StyleSheet, Text, View } from 'react-native';
@@ -10,8 +10,9 @@ import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { countExpenses } from '@/lib/db';
 import { backup, type BackupInfo, backupInfo, restore } from '@/lib/backup';
-import { signInWithApple, signInWithGoogle, signOut, useUser } from '@/lib/firebase';
+import { hasClaim, signInWithApple, signInWithGoogle, signOut, useUser } from '@/lib/firebase';
 import { stampLabel, t } from '@/lib/i18n';
+import { PRO, usePro } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
 
 type Busy = 'apple' | 'google' | 'backup' | 'restore' | null;
@@ -21,6 +22,7 @@ export default function Account() {
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const user = useUser();
+  const pro = usePro();
   const [busy, setBusy] = useState<Busy>(null);
   const [loaded, setLoaded] = useState<{ uid: string; info: BackupInfo | null } | null>(null);
   const [local, setLocal] = useState(() => countExpenses(db));
@@ -33,13 +35,15 @@ export default function Account() {
   useEffect(() => {
     if (!uid) return;
     let live = true;
-    backupInfo()
+    // The backup is readable only once the account carries the Pro claim.
+    (pro ? hasClaim(PRO) : Promise.resolve(false))
+      .then((ok) => (ok ? backupInfo() : null))
       .then((i) => live && setLoaded({ uid, info: i }))
       .catch(() => live && setLoaded({ uid, info: null }));
     return () => {
       live = false;
     };
-  }, [uid]);
+  }, [uid, pro]);
 
   const run = async (kind: Exclude<Busy, null>, task: () => Promise<unknown>) => {
     if (busy) return;
@@ -86,14 +90,20 @@ export default function Account() {
           <PressableScale
             to={0.97}
             disabled={local === 0 || (busy !== null && busy !== 'backup')}
-            onPress={() => run('backup', async () => uid && setLoaded({ uid, info: await backup(db) }))}
+            onPress={() =>
+              pro ? run('backup', async () => {
+                    if (!uid) return;
+                    if (!(await hasClaim(PRO))) throw new Error('Pro claim missing');
+                    setLoaded({ uid, info: await backup(db) });
+                  }) : router.push('/pro')
+            }
             style={[styles.button, { backgroundColor: theme.text }]}>
             {spinner('backup', theme.bg) ?? <Text style={[styles.label, { color: theme.bg }]}>{t.backup}</Text>}
           </PressableScale>
           <PressableScale
             to={0.97}
             disabled={!info || (busy !== null && busy !== 'restore')}
-            onPress={confirmRestore}
+            onPress={pro ? confirmRestore : () => router.push('/pro')}
             style={[styles.button, { backgroundColor: theme.fill }]}>
             {spinner('restore', theme.text) ?? <Text style={[styles.label, { color: theme.text }]}>{t.restore}</Text>}
           </PressableScale>
