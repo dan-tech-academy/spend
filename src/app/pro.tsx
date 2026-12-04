@@ -44,7 +44,7 @@ export default function Pro() {
     if (ok) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       // Let usePreventRemove release before the sheet closes.
-      requestAnimationFrame(() => router.back());
+      requestAnimationFrame(() => (router.canGoBack() ? router.back() : router.replace('/')));
     }
   };
 
