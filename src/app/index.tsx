@@ -93,23 +93,19 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 120, paddingHorizontal: 20 }}>
         <View style={styles.header}>
-          <Pressable onLongPress={__DEV__ ? () => seed(db) : undefined}>
-            <Animated.Text
-              key={monthKey}
-              entering={Enter.duration(260)}
-              style={[styles.month, { color: theme.text }]}>
-              {monthLabel(month)}
-            </Animated.Text>
-          </Pressable>
           <View style={styles.nav}>
-            <PressableScale
-              style={[styles.navButton, { backgroundColor: theme.fill }]}
-              onPress={() => router.push('/account')}>
-              <Icon ios="person.fill" android="person" size={15} color={theme.text} />
-            </PressableScale>
             <PressableScale style={[styles.navButton, { backgroundColor: theme.fill }]} onPress={() => shift(-1)}>
               <Icon ios="chevron.left" android="chevron_left" size={15} color={theme.text} />
             </PressableScale>
+            <Pressable style={styles.monthBox} onLongPress={__DEV__ ? () => seed(db) : undefined}>
+              <Animated.Text
+                key={monthKey}
+                entering={Enter.duration(260)}
+                numberOfLines={1}
+                style={[styles.month, { color: theme.text }]}>
+                {monthLabel(month)}
+              </Animated.Text>
+            </Pressable>
             <PressableScale
               disabled={isCurrent}
               style={[styles.navButton, { backgroundColor: theme.fill }]}
@@ -117,6 +113,11 @@ export default function Home() {
               <Icon ios="chevron.right" android="chevron_right" size={15} color={theme.text} />
             </PressableScale>
           </View>
+          <PressableScale
+            style={[styles.navButton, { backgroundColor: theme.fill }]}
+            onPress={() => router.push('/account')}>
+            <Icon ios="person.fill" android="person" size={15} color={theme.text} />
+          </PressableScale>
         </View>
 
         <AnimatedNumber
@@ -219,8 +220,9 @@ function CategoryRow({ category, total, ratio, index }: { category: Category; to
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 },
-  month: { fontSize: 20, fontWeight: '600' },
-  nav: { flexDirection: 'row', gap: 8 },
+  month: { fontSize: 20, fontWeight: '600', textAlign: 'center' },
+  monthBox: { minWidth: 104, paddingHorizontal: 4, flexShrink: 1 },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, marginRight: 8 },
   navButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   total: { fontSize: 52, fontWeight: '700', letterSpacing: -1.5, marginTop: 28, fontVariant: ['tabular-nums'] },
   caption: { fontSize: 15, fontWeight: '500', marginTop: 2, height: 20 },
