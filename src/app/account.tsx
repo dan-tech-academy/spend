@@ -10,9 +10,9 @@ import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { countExpenses } from '@/lib/db';
 import { backup, type BackupInfo, backupInfo, restore } from '@/lib/backup';
-import { signInWithApple, signInWithGoogle, signOut, useUser } from '@/lib/firebase';
+import { hasClaim, signInWithApple, signInWithGoogle, signOut, useUser } from '@/lib/firebase';
 import { stampLabel, t } from '@/lib/i18n';
-import { usePro } from '@/lib/pro';
+import { PRO, usePro } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
 
 type Busy = 'apple' | 'google' | 'backup' | 'restore' | null;
@@ -35,13 +35,15 @@ export default function Account() {
   useEffect(() => {
     if (!uid) return;
     let live = true;
-    backupInfo()
+    // The backup is readable only once the account carries the Pro claim.
+    (pro ? hasClaim(PRO) : Promise.resolve(false))
+      .then((ok) => (ok ? backupInfo() : null))
       .then((i) => live && setLoaded({ uid, info: i }))
       .catch(() => live && setLoaded({ uid, info: null }));
     return () => {
       live = false;
     };
-  }, [uid]);
+  }, [uid, pro]);
 
   const run = async (kind: Exclude<Busy, null>, task: () => Promise<unknown>) => {
     if (busy) return;
@@ -89,7 +91,11 @@ export default function Account() {
             to={0.97}
             disabled={local === 0 || (busy !== null && busy !== 'backup')}
             onPress={() =>
-              pro ? run('backup', async () => uid && setLoaded({ uid, info: await backup(db) })) : router.push('/pro')
+              pro ? run('backup', async () => {
+                    if (!uid) return;
+                    if (!(await hasClaim(PRO))) throw new Error('Pro claim missing');
+                    setLoaded({ uid, info: await backup(db) });
+                  }) : router.push('/pro')
             }
             style={[styles.button, { backgroundColor: theme.text }]}>
             {spinner('backup', theme.bg) ?? <Text style={[styles.label, { color: theme.bg }]}>{t.backup}</Text>}
