@@ -24,6 +24,10 @@ const strings = {
   expenses: vi ? 'khoản chi' : 'expenses',
   tagline: vi ? 'Chỉ chi tiêu. Không gì khác.' : 'Just spending. Nothing else.',
   start: vi ? 'Bắt đầu' : 'Get started',
+  proLine: vi ? 'Sao lưu trên cloud. Mua một lần.' : 'Cloud backup. Pay once.',
+  restorePurchase: vi ? 'Khôi phục giao dịch mua' : 'Restore purchase',
+  noPurchase: vi ? 'Không tìm thấy giao dịch mua' : 'No purchase found',
+  unavailable: vi ? 'Chưa khả dụng' : 'Unavailable',
   vsLastMonth: vi ? 'so với tháng trước' : 'vs last month',
 };
 

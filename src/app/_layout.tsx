@@ -44,6 +44,16 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: theme.bg },
                 }}
               />
+              <Stack.Screen
+                name="pro"
+                options={{
+                  presentation: 'formSheet',
+                  sheetAllowedDetents: 'fitToContents',
+                  sheetGrabberVisible: true,
+                  sheetCornerRadius: 36,
+                  contentStyle: { backgroundColor: theme.bg },
+                }}
+              />
             </Stack>
           </View>
           {welcome && <Welcome onDone={() => setWelcome(false)} />}
