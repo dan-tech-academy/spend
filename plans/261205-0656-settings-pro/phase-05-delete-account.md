@@ -90,7 +90,9 @@ Toàn bộ chạy trong `runBusy('delete', ...)`. Nếu tự động sao lưu đ
    - trong một `writeBatch`, xoá các part `0` đến `meta.parts - 1` theo id nếu meta hợp lệ, rồi xoá document `users/{uid}` nếu nó tồn tại. Không cần quyền liệt kê part, vì `backup()` luôn xoá part thừa trong cùng batch nên `meta.parts` luôn đủ.
    - Lỗi thì dừng, hiện `t.failed`, tài khoản vẫn còn.
    <!-- Updated: Red team 2026-12-05 - dọn trạng thái ngay sau khi xoá bản sao lưu -->
-   - Xoá xong thì dọn ngay, trước bước 4: `setCloudSync(null)` nếu `cloudSync.uid` là uid này, và `setBackupInfo({ uid, info: null })` (kho của phase 4 gắn với uid; `info: null` nghĩa là cloud không còn bản sao lưu, còn `setBackupInfo(null)` nghĩa là chưa tải). Nếu bước 4 lỗi, Cài đặt hiện đúng là cloud không còn bản sao lưu, và tự động sao lưu sẽ tạo lại bản sao lưu cho tài khoản vẫn còn đó.
+   <!-- Updated: Code review 2026-12-06 - giữ cloudSync để máy không tự sao lưu sang tài khoản khác sau khi xoá -->
+   - Xoá xong thì gọi ngay `setBackupInfo({ uid, info: null })`, trước bước 4 (kho của phase 4 gắn với uid; `info: null` nghĩa là cloud không còn bản sao lưu, còn `setBackupInfo(null)` nghĩa là chưa tải). Nếu bước 4 lỗi, Cài đặt hiện đúng là cloud không còn bản sao lưu.
+   - Không dọn `cloudSync`. Nó vẫn ghi tài khoản này, nên nếu bước 4 lỗi, tự động sao lưu vẫn tạo lại được bản sao lưu cho tài khoản còn đó. Còn khi đăng nhập một tài khoản khác có cloud trống, máy vẫn bị chặn như khi đăng xuất, đúng tiêu chí "chỉ ghi nếu máy chưa đồng bộ với tài khoản nào khác" trong plan.
 4. **`deleteUser(user)`.** Gặp `auth/requires-recent-login` hay lỗi khác thì hiện `t.failed`. Người dùng có thể chạy lại luồng xoá.
 5. **Dọn dẹp:**
    - `GoogleSignin.signOut().catch(() => {})`;

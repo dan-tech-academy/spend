@@ -4,7 +4,6 @@ import { deleteUser } from 'firebase/auth';
 import { deleteBackup, setBackupInfo } from './backup';
 import { currentUser, reauthenticate, type Reauth, revokeApple, revokeGoogle } from './firebase';
 import { haptic } from './haptics';
-import { cloudSync, setCloudSync } from './prefs';
 
 /** What a failed revocation logs while developing: an error code or a plain message, never a token or an account. */
 function reason(e: unknown) {
@@ -38,9 +37,8 @@ export async function deleteAccount(): Promise<boolean> {
   await revoke(reauth);
   // Before the account: once it is gone, nobody may delete its backup any more.
   await deleteBackup();
-  // Cleared now, so if deleting the account fails, Settings shows the empty cloud
-  // and automatic backup starts over for the account that remains.
-  if (cloudSync()?.uid === user.uid) setCloudSync(null);
+  // Settings shows the empty cloud even if deleting the account fails. The sync record stays on this
+  // account: automatic backup may then refill its empty cloud, but never another account's.
   setBackupInfo({ uid: user.uid, info: null });
   // Signs out too; the sign-in listeners then reset Pro and forget the account's backup.
   await deleteUser(user);

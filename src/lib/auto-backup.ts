@@ -56,6 +56,13 @@ export function canOverwrite({ uid, sync, meta, installId: install }: OverwriteC
   return meta.at === sync.at || meta.device === install;
 }
 
+/**
+ * The account and sync record of the last run the guard turned down. Until either changes, a run would be
+ * turned down again, so it is skipped for the rest of this JS session rather than read the cloud on every
+ * open and close. A manual backup or restore, a sign-in, or the next launch lets runs check again.
+ */
+let refused: string | null = null;
+
 /** Backs up if the schedule says so. Nobody asked for this run, so every skip and failure is silent. */
 export async function runAutoBackup(db: SQLiteDatabase) {
   try {
@@ -65,11 +72,17 @@ export async function runAutoBackup(db: SQLiteDatabase) {
     if (!uid) return;
     const sync = cloudSync();
     if (!isDue(freq, sync?.uid === uid ? sync.at : null, Date.now())) return;
+    const key = `${uid} ${sync?.uid ?? ''} ${sync?.at ?? ''}`;
+    if (refused === key) return;
     // Checked in the same tick that takes the lock, so a run never queues behind another task.
     if (getBusy() !== null) return;
     await runBusy('auto', (isCurrent) =>
       backup(db, {
-        guard: ({ uid: owner, meta }) => canOverwrite({ uid: owner, sync: cloudSync(), meta, installId: installId() }),
+        guard: ({ uid: owner, meta }) => {
+          const ok = canOverwrite({ uid: owner, sync: cloudSync(), meta, installId: installId() });
+          if (!ok) refused = key;
+          return ok;
+        },
         isCurrent,
       }),
     );

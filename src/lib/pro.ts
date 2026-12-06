@@ -14,6 +14,8 @@ let pro = Storage.getItemSync('pro') === '1';
 const listeners = new Set<() => void>();
 /** The uid the store customer belongs to; null while signed out. */
 let customer: string | null = null;
+/** The uid the store has confirmed; it trails customer while the store call runs, or after it failed. */
+let linked: string | null = null;
 
 function setPro(value: boolean) {
   if (value === pro) return;
@@ -57,6 +59,7 @@ export async function identify(uid: string | null) {
   // Handled before anything else: a lost session turns Pro off even at launch or without a store.
   if (!uid) {
     customer = null;
+    linked = null;
     setPro(false);
     if (!apiKey) return;
     return enqueue(async () => {
@@ -67,25 +70,41 @@ export async function identify(uid: string | null) {
   }
   if (!apiKey || uid === customer) return;
   customer = uid;
+  return link(uid, apiKey);
+}
+
+/** Moves the store to the account; it may run again for the same uid after a failure. */
+function link(uid: string, key: string) {
   return enqueue(async () => {
     if (customer !== uid) return;
     let info: CustomerInfo;
     if (!(await Purchases.isConfigured())) {
-      Purchases.configure({ apiKey, appUserID: uid });
+      Purchases.configure({ apiKey: key, appUserID: uid });
       Purchases.addCustomerInfoUpdateListener(read);
       info = await Purchases.getCustomerInfo();
     } else {
       info = (await Purchases.logIn(uid)).customerInfo;
     }
     // A sign-out while the store answered wins.
-    if (customer === uid) read(info);
+    if (customer !== uid) return;
+    linked = uid;
+    read(info);
   });
 }
 
-async function offer() {
+/**
+ * Waits for the store to reach the signed-in account, and asks it again if that failed, so a price,
+ * purchase or restore never goes to another store customer.
+ */
+async function ready() {
   // A sign-in from the Spend Pro sheet asks for the price while the store is still being set up.
   await pending;
-  if (!customer) throw new Error('Store unavailable');
+  if (customer && apiKey && linked !== customer) await link(customer, apiKey);
+  if (!customer || linked !== customer) throw new Error('Store unavailable');
+}
+
+async function offer() {
+  await ready();
   const current = (await Purchases.getOfferings()).current;
   return current?.lifetime ?? current?.availablePackages[0] ?? null;
 }
@@ -110,8 +129,7 @@ export async function buyPro() {
 }
 
 export async function restorePro() {
-  await pending;
-  if (!customer) throw new Error('Store unavailable');
+  await ready();
   read(await Purchases.restorePurchases());
   return pro;
 }

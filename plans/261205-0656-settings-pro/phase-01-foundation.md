@@ -58,7 +58,7 @@ Cài đặt trên máy lưu trong `expo-sqlite/kv-store` và được đọc đ�
   - Kiểu `IconSetId` = `'def' | 'viet' | 'soft' | 'emoji'` cho key `iconSet`; phase 3 dùng lại.
   <!-- Updated: Red team 2026-12-05 - mốc đồng bộ thay cho lastBackup:<uid> -->
   - `installId()`: đọc key; chưa có thì tạo và lưu.
-  - `cloudSync()` và `setCloudSync({ uid, at } | null)`. Phase 4 dùng cho lịch và cho việc chặn ghi đè; phase 5 xoá khi xoá tài khoản. Đăng xuất không xoá, vì key này mô tả dữ liệu đang nằm trên máy. Thời điểm hiển thị cho người dùng lấy từ cloud, không lấy từ key này.
+  - `cloudSync()` và `setCloudSync({ uid, at } | null)`. Phase 4 dùng cho lịch và cho việc chặn ghi đè. Đăng xuất và xoá tài khoản đều không xoá key này, vì key này mô tả dữ liệu đang nằm trên máy. Thời điểm hiển thị cho người dùng lấy từ cloud, không lấy từ key này.
 - **`src/lib/haptics.ts`**
   - Xuất `haptic.tap`, `haptic.success`, `haptic.warning`, `haptic.error` và `haptic.impact`.
   - Mỗi hàm kiểm `getPrefs().haptics`, gọi đúng hàm `expo-haptics` đang dùng ở chỗ đó, và nuốt lỗi bằng `.catch(() => {})`.
