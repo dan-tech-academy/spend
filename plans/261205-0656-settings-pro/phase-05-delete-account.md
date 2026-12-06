@@ -90,7 +90,7 @@ Toàn bộ chạy trong `runBusy('delete', ...)`. Nếu tự động sao lưu đ
    - trong một `writeBatch`, xoá các part `0` đến `meta.parts - 1` theo id nếu meta hợp lệ, rồi xoá document `users/{uid}` nếu nó tồn tại. Không cần quyền liệt kê part, vì `backup()` luôn xoá part thừa trong cùng batch nên `meta.parts` luôn đủ.
    - Lỗi thì dừng, hiện `t.failed`, tài khoản vẫn còn.
    <!-- Updated: Red team 2026-12-05 - dọn trạng thái ngay sau khi xoá bản sao lưu -->
-   - Xoá xong thì dọn ngay, trước bước 4: `setCloudSync(null)` nếu `cloudSync.uid` là uid này, và `setBackupInfo(null)`. Nếu bước 4 lỗi, Cài đặt hiện đúng là cloud không còn bản sao lưu, và tự động sao lưu sẽ tạo lại bản sao lưu cho tài khoản vẫn còn đó.
+   - Xoá xong thì dọn ngay, trước bước 4: `setCloudSync(null)` nếu `cloudSync.uid` là uid này, và `setBackupInfo({ uid, info: null })` (kho của phase 4 gắn với uid; `info: null` nghĩa là cloud không còn bản sao lưu, còn `setBackupInfo(null)` nghĩa là chưa tải). Nếu bước 4 lỗi, Cài đặt hiện đúng là cloud không còn bản sao lưu, và tự động sao lưu sẽ tạo lại bản sao lưu cho tài khoản vẫn còn đó.
 4. **`deleteUser(user)`.** Gặp `auth/requires-recent-login` hay lỗi khác thì hiện `t.failed`. Người dùng có thể chạy lại luồng xoá.
 5. **Dọn dẹp:**
    - `GoogleSignin.signOut().catch(() => {})`;
