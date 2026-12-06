@@ -13,6 +13,9 @@ import { useReduceMotion } from '@/lib/motion';
 import { identify } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
 
+// Keeps Home under a sheet opened straight from a link, such as the widget's spend://pro.
+export const unstable_settings = { anchor: 'index' };
+
 export default function RootLayout() {
   const theme = useTheme();
   const reduce = useReduceMotion();
@@ -41,15 +44,10 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: theme.bg },
                 }}
               />
+              {/* A modal rather than a form sheet: Android form sheets cannot hold the nested stack. */}
               <Stack.Screen
-                name="account"
-                options={{
-                  presentation: 'formSheet',
-                  sheetAllowedDetents: 'fitToContents',
-                  sheetGrabberVisible: true,
-                  sheetCornerRadius: 36,
-                  contentStyle: { backgroundColor: theme.bg },
-                }}
+                name="settings"
+                options={{ presentation: 'modal', contentStyle: { backgroundColor: theme.bg } }}
               />
               <Stack.Screen
                 name="pro"

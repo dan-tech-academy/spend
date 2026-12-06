@@ -203,16 +203,16 @@ src/lib/busy.ts                 Khoá: mỗi lúc chỉ một tác vụ tài kho
 
 ## Todo
 
-- [ ] `busy.ts`
-- [ ] `ProMark`, `ProPill`, `Avatar` và các thành phần trong `Settings.tsx`
-- [ ] Route `settings` (modal, stack lồng) và `unstable_settings`
-- [ ] Trang gốc Cài đặt: thẻ Pro, tài khoản và sao lưu, rung và chuyển động, đăng xuất
-- [ ] Avatar ở Home
-- [ ] Tên tài khoản Apple (chỉ `FULL_NAME`), `useUser` nghe `onIdTokenChanged`
-- [ ] `identify(null)` luôn tắt cờ Pro
-- [ ] Sheet Spend Pro có danh sách quyền lợi, tự đóng khi đã có Pro
-- [ ] Sheet Spend Pro có chữ dẫn và hai nút đăng nhập khi chưa đăng nhập (board `ProSignedOut`)
-- [ ] Xoá `account.tsx` và chuỗi `expenses`
+- [x] `busy.ts`
+- [x] `ProMark`, `ProPill`, `Avatar` và các thành phần trong `Settings.tsx`
+- [x] Route `settings` (modal, stack lồng) và `unstable_settings`
+- [x] Trang gốc Cài đặt: thẻ Pro, tài khoản và sao lưu, rung và chuyển động, đăng xuất
+- [x] Avatar ở Home
+- [x] Tên tài khoản Apple (chỉ `FULL_NAME`), `useUser` nghe `onIdTokenChanged`
+- [x] `identify(null)` luôn tắt cờ Pro
+- [x] Sheet Spend Pro có danh sách quyền lợi, tự đóng khi đã có Pro
+- [x] Sheet Spend Pro có chữ dẫn và hai nút đăng nhập khi chưa đăng nhập (board `ProSignedOut`)
+- [x] Xoá `account.tsx` và chuỗi `expenses`
 - [ ] Typecheck và lint sạch; so với các board ở mục Context trên máy, cả sáng lẫn tối
 
 ## Success criteria

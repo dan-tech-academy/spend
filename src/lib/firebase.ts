@@ -13,8 +13,10 @@ import {
   initializeAuth,
   OAuthProvider,
   onAuthStateChanged,
+  onIdTokenChanged,
   signInWithCredential,
   signOut as firebaseSignOut,
+  updateProfile,
   type User,
 } from 'firebase/auth';
 import { useEffect, useState } from 'react';
@@ -49,9 +51,52 @@ function firebaseAuth() {
   return auth;
 }
 
+/** A plain copy of the signed-in account, so every change is a new object and re-renders. */
+export type UserSnapshot = {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  photoURL: string | null;
+  /** 'apple.com' or 'google.com'; Firebase's own User.providerId is always 'firebase'. */
+  providerId: string | null;
+};
+
+function snapshot(user: User | null): UserSnapshot | null {
+  if (!user) return null;
+  return {
+    uid: user.uid,
+    displayName: user.displayName,
+    email: user.email,
+    photoURL: user.photoURL,
+    providerId: user.providerData[0]?.providerId ?? null,
+  };
+}
+
+function same(a: UserSnapshot | null, b: UserSnapshot | null) {
+  if (!a || !b) return a === b;
+  return (
+    a.uid === b.uid &&
+    a.displayName === b.displayName &&
+    a.email === b.email &&
+    a.photoURL === b.photoURL &&
+    a.providerId === b.providerId
+  );
+}
+
 export function useUser() {
-  const [user, setUser] = useState<User | null>(null);
-  useEffect(() => (configured ? onAuthStateChanged(firebaseAuth(), setUser) : undefined), []);
+  const [user, setUser] = useState(() => (configured ? snapshot(firebaseAuth().currentUser) : null));
+  // updateProfile fires the token listener but not onAuthStateChanged, so a new name shows at once.
+  // Hourly token refreshes change nothing here and keep the same object.
+  useEffect(
+    () =>
+      configured
+        ? onIdTokenChanged(firebaseAuth(), (next) => {
+            const value = snapshot(next);
+            setUser((prev) => (same(prev, value) ? prev : value));
+          })
+        : undefined,
+    [],
+  );
   return user;
 }
 
@@ -90,20 +135,44 @@ export async function signInWithGoogle() {
   return true;
 }
 
+function appleName(name: AppleAuthentication.AppleAuthenticationFullName | null) {
+  if (!name) return '';
+  try {
+    // Ordered the way the phone's locale writes names.
+    return AppleAuthentication.formatFullName(name).trim();
+  } catch {
+    return [name.givenName, name.familyName].filter(Boolean).join(' ').trim();
+  }
+}
+
+/** Resolves to false when the person dismisses Apple's dialog. */
 export async function signInWithApple() {
   firebaseApp();
   const rawNonce = Crypto.randomUUID();
   const nonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
-  let idToken: string | null;
+  let credential: AppleAuthentication.AppleAuthenticationCredential;
   try {
-    const result = await AppleAuthentication.signInAsync({ nonce });
-    idToken = result.identityToken;
+    // Only the name, which the profile row shows; the email goes unused, so it is not asked for.
+    credential = await AppleAuthentication.signInAsync({
+      nonce,
+      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME],
+    });
   } catch (e) {
     if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false;
     throw e;
   }
+  const idToken = credential.identityToken;
   if (!idToken) return false;
-  await signInWithCredential(firebaseAuth(), new OAuthProvider('apple.com').credential({ idToken, rawNonce }));
+  const { user } = await signInWithCredential(
+    firebaseAuth(),
+    new OAuthProvider('apple.com').credential({ idToken, rawNonce }),
+  );
+  // Apple sends the name only on the first authorization, so it is saved to the account now.
+  const name = appleName(credential.fullName);
+  if (name && !user.displayName) {
+    // The sign-in already succeeded; without a name the profile row shows the provider instead.
+    await updateProfile(user, { displayName: name }).catch(() => {});
+  }
   return true;
 }
 

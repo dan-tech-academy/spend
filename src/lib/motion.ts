@@ -34,10 +34,15 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** The user's choice when set, otherwise the phone's current setting. */
-export function useReduceMotion() {
+/** The phone's own setting, followed while the app runs. */
+export function useSystemReduceMotion() {
   const atLaunch = useReducedMotion();
   const live = useSyncExternalStore(subscribe, () => system);
-  const choice = usePrefs().reduceMotion;
-  return choice ?? live ?? atLaunch;
+  return live ?? atLaunch;
+}
+
+/** The user's choice when set, otherwise the phone's current setting. */
+export function useReduceMotion() {
+  const phone = useSystemReduceMotion();
+  return usePrefs().reduceMotion ?? phone;
 }

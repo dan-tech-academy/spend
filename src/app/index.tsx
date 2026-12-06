@@ -17,6 +17,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedNumber } from '@/components/AnimatedNumber';
+import { Avatar } from '@/components/Avatar';
 import { BarChart } from '@/components/BarChart';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { Icon } from '@/components/Icon';
@@ -24,6 +25,7 @@ import { PressableScale } from '@/components/PressableScale';
 import { Segmented } from '@/components/Segmented';
 import { categories, type Category } from '@/lib/categories';
 import { deleteExpense, type Expense, seed, useMonth } from '@/lib/db';
+import { useUser } from '@/lib/firebase';
 import { addMonths, dayLabel, daysInMonth, monthLabel, pad, t, ymd } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import { spring, useTheme } from '@/lib/theme';
@@ -32,6 +34,7 @@ export default function Home() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
+  const user = useUser();
 
   const [month, setMonth] = useState(() => addMonths(new Date(), 0));
   const [direction, setDirection] = useState(1);
@@ -114,9 +117,11 @@ export default function Home() {
             </PressableScale>
           </View>
           <PressableScale
-            style={[styles.navButton, { backgroundColor: theme.fill }]}
-            onPress={() => router.push('/account')}>
-            <Icon ios="person.fill" android="person" size={15} color={theme.text} />
+            accessibilityRole="button"
+            accessibilityLabel={t.settings}
+            style={styles.navButton}
+            onPress={() => router.push('/settings')}>
+            <Avatar user={user} size={36} />
           </PressableScale>
         </View>
 
