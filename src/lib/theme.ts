@@ -9,6 +9,10 @@ const light = {
   dim: '#8A8A8E',
   faint: '#D4D4DA',
   danger: '#FF3B30',
+  hairline: 'rgba(60, 60, 67, 0.16)',
+  monogram: '#8E9199',
+  /** Drag handle of the Settings sheet. */
+  grabber: 'rgba(60, 60, 67, 0.3)',
 };
 
 const dark: typeof light = {
@@ -20,6 +24,9 @@ const dark: typeof light = {
   dim: '#8E8E93',
   faint: '#3A3A3C',
   danger: '#FF453A',
+  hairline: 'rgba(84, 84, 88, 0.5)',
+  monogram: '#636366',
+  grabber: 'rgba(235, 235, 245, 0.3)',
 };
 
 export type Theme = typeof light;

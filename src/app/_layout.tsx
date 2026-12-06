@@ -4,21 +4,25 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
 import { firstLaunch, Welcome } from '@/components/Welcome';
 import { migrate } from '@/lib/db';
 import { onUser } from '@/lib/firebase';
+import { useReduceMotion } from '@/lib/motion';
 import { identify } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
 
 export default function RootLayout() {
   const theme = useTheme();
+  const reduce = useReduceMotion();
   const [welcome, setWelcome] = useState(firstLaunch);
   useEffect(() => onUser((uid) => void identify(uid).catch(() => {})), []);
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.bg }}>
+      <ReducedMotionConfig mode={reduce ? ReduceMotion.Always : ReduceMotion.Never} />
       <SQLiteProvider databaseName="spend.db" onInit={migrate}>
         <ThemeProvider value={{ ...base, colors: { ...base.colors, background: theme.bg } }}>
           <View

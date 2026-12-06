@@ -116,14 +116,14 @@ Cài đặt trên máy lưu trong `expo-sqlite/kv-store` và được đọc đ�
 ## Todo
 
 - [ ] `eas.json` có profile `development` và `preview`; biến EAS đủ tên; development build chạy trên iOS và Android
-- [ ] `src/lib/prefs.ts` có đủ key, mặc định và xử lý giá trị lạ
-- [ ] `src/lib/haptics.ts` xong, 12 lời gọi đã đổi
-- [ ] `src/lib/motion.ts` xong, `ReducedMotionConfig` gắn ở gốc
-- [ ] `AnimatedNumber` không đếm khi giảm chuyển động
-- [ ] `PressableScale` giữ hiệu ứng co khi nhấn
-- [ ] Đã thêm chuỗi mới, `proLine` mới và hàm `interpolate`
-- [ ] Đã thêm token `hairline`, `monogram` và `grabber`
-- [ ] `npx tsc --noEmit` và `npx expo lint` sạch
+- [x] `src/lib/prefs.ts` có đủ key, mặc định và xử lý giá trị lạ
+- [x] `src/lib/haptics.ts` xong, 12 lời gọi đã đổi
+- [x] `src/lib/motion.ts` xong, `ReducedMotionConfig` gắn ở gốc
+- [x] `AnimatedNumber` không đếm khi giảm chuyển động
+- [x] `PressableScale` giữ hiệu ứng co khi nhấn
+- [x] Đã thêm chuỗi mới, `proLine` mới và hàm `interpolate`
+- [x] Đã thêm token `hairline`, `monogram` và `grabber`
+- [x] `npx tsc --noEmit` và `npx expo lint` sạch
 
 ## Success criteria
 

@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -11,6 +10,7 @@ import { Keypad } from '@/components/Keypad';
 import { PressableScale } from '@/components/PressableScale';
 import { categories } from '@/lib/categories';
 import { deleteExpense, getExpense, saveExpense } from '@/lib/db';
+import { haptic } from '@/lib/haptics';
 import { addDays, dayLabel, parseYmd, t, ymd } from '@/lib/i18n';
 import { currencySymbol, entryToMinor, formatEntry, minorToEntry, pressKey } from '@/lib/money';
 import { spring, useTheme } from '@/lib/theme';
@@ -35,7 +35,7 @@ export default function ExpenseSheet() {
   const onKey = (key: string) => {
     const next = key === 'clear' ? '' : pressKey(entry, key);
     if (next === entry) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      haptic.warning();
       return;
     }
     setEntry(next);
@@ -44,7 +44,7 @@ export default function ExpenseSheet() {
 
   const save = async () => {
     await saveExpense(db, { id: existing?.id, amount, category: categoryId, note: note.trim(), date });
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     router.back();
   };
 

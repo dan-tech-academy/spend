@@ -1,10 +1,10 @@
-import * as Haptics from 'expo-haptics';
 import { StyleSheet, Text, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { category } from '@/lib/categories';
 import type { Expense } from '@/lib/db';
+import { haptic } from '@/lib/haptics';
 import { formatMoney } from '@/lib/money';
 import { useTheme } from '@/lib/theme';
 
@@ -26,7 +26,7 @@ export function ExpenseRow({ expense, onPress, onDelete }: Props) {
           <PressableScale
             style={styles.action}
             onPress={() => {
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+              haptic.warning();
               onDelete();
             }}>
             <View style={[styles.trash, { backgroundColor: theme.danger }]}>

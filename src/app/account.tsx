@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
@@ -11,6 +10,7 @@ import { PressableScale } from '@/components/PressableScale';
 import { countExpenses } from '@/lib/db';
 import { backup, type BackupInfo, backupInfo, restore } from '@/lib/backup';
 import { hasClaim, signInWithApple, signInWithGoogle, signOut, useUser } from '@/lib/firebase';
+import { haptic } from '@/lib/haptics';
 import { stampLabel, t } from '@/lib/i18n';
 import { PRO, usePro } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
@@ -50,9 +50,9 @@ export default function Account() {
     setBusy(kind);
     try {
       const ok = await task();
-      if (ok !== false) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (ok !== false) haptic.success();
     } catch {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      haptic.error();
       Alert.alert(t.failed);
     } finally {
       setBusy(null);

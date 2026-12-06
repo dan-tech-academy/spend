@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
+import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
 import { buyPro, proPrice, restorePro } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
@@ -37,12 +37,12 @@ export default function Pro() {
       ok = await task();
       if (!ok && missing) Alert.alert(missing);
     } catch {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      haptic.error();
       Alert.alert(t.failed);
     }
     setBusy(null);
     if (ok) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      haptic.success();
       // Let usePreventRemove release before the sheet closes.
       requestAnimationFrame(() => (router.canGoBack() ? router.back() : router.replace('/')));
     }

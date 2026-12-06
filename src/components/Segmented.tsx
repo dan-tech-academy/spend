@@ -1,8 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { haptic } from '@/lib/haptics';
 import { spring, useTheme } from '@/lib/theme';
 
 type Props = { options: string[]; index: number; onChange: (i: number) => void };
@@ -32,7 +32,7 @@ export function Segmented({ options, index, onChange }: Props) {
           style={styles.option}
           onPress={() => {
             if (i === index) return;
-            Haptics.selectionAsync();
+            haptic.tap();
             onChange(i);
           }}>
           <Text style={[styles.label, { color: i === index ? theme.text : theme.dim }]}>{label}</Text>
