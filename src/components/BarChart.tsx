@@ -1,10 +1,10 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { haptic } from '@/lib/haptics';
 import { spring, useTheme } from '@/lib/theme';
 
 const HEIGHT = 96;
@@ -27,14 +27,14 @@ export function BarChart({ values, today, last, selected, onSelect }: Props) {
   const pick = (x: number) => {
     const day = Math.max(1, Math.min(count, Math.floor((x / width) * count) + 1));
     if (day <= last && day !== selected) {
-      Haptics.selectionAsync();
+      haptic.tap();
       onSelect(day);
     }
   };
   const toggle = (x: number) => {
     const day = Math.max(1, Math.min(count, Math.floor((x / width) * count) + 1));
     if (day > last) return;
-    Haptics.selectionAsync();
+    haptic.tap();
     onSelect(day === selected ? null : day);
   };
 

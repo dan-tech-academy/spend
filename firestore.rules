@@ -1,10 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      // RevenueCat's Firebase function kit sets this claim to the active entitlements.
-      allow read, write: if request.auth != null && request.auth.uid == uid
-        && 'pro' in request.auth.token.get('revenueCatEntitlements', []);
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // RevenueCat's Firebase function kit sets this claim to the active entitlements.
+    function hasPro() {
+      return 'pro' in request.auth.token.get('revenueCatEntitlements', []);
+    }
+    match /users/{uid} {
+      // The owner can always look up and delete their backup, so account deletion works without Pro.
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && hasPro();
+      match /backup/{part} {
+        allow delete: if isOwner(uid);
+        allow read, create, update: if isOwner(uid) && hasPro();
+      }
     }
   }
 }

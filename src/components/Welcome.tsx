@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import Storage from 'expo-sqlite/kv-store';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -13,6 +12,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PressableScale } from '@/components/PressableScale';
+import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
 import { spring, useTheme } from '@/lib/theme';
 
@@ -52,7 +52,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
           haptic={false}
           style={[styles.button, { backgroundColor: theme.text }]}
           onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            haptic.impact();
             Storage.setItemSync('welcomed', '1');
             onDone();
           }}>

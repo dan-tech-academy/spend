@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -6,17 +5,20 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CategoryGlyph, useCategoryLook } from '@/components/CategoryIcon';
 import { Icon } from '@/components/Icon';
 import { Keypad } from '@/components/Keypad';
 import { PressableScale } from '@/components/PressableScale';
 import { categories } from '@/lib/categories';
 import { deleteExpense, getExpense, saveExpense } from '@/lib/db';
+import { haptic } from '@/lib/haptics';
 import { addDays, dayLabel, parseYmd, t, ymd } from '@/lib/i18n';
 import { currencySymbol, entryToMinor, formatEntry, minorToEntry, pressKey } from '@/lib/money';
 import { spring, useTheme } from '@/lib/theme';
 
 export default function ExpenseSheet() {
   const theme = useTheme();
+  const look = useCategoryLook();
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const params = useLocalSearchParams<{ id?: string; date?: string }>();
@@ -35,7 +37,7 @@ export default function ExpenseSheet() {
   const onKey = (key: string) => {
     const next = key === 'clear' ? '' : pressKey(entry, key);
     if (next === entry) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      haptic.warning();
       return;
     }
     setEntry(next);
@@ -44,7 +46,7 @@ export default function ExpenseSheet() {
 
   const save = async () => {
     await saveExpense(db, { id: existing?.id, amount, category: categoryId, note: note.trim(), date });
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.success();
     router.back();
   };
 
@@ -92,10 +94,11 @@ export default function ExpenseSheet() {
       <View style={styles.categories}>
         {categories.map((c) => {
           const active = c.id === categoryId;
+          const paint = look.pick(c.id, active);
           return (
             <PressableScale key={c.id} style={styles.category} onPress={() => setCategoryId(c.id)}>
-              <View style={[styles.categoryIcon, { backgroundColor: active ? c.color : theme.fill }]}>
-                <Icon ios={c.ios} android={c.android} size={22} color={active ? '#fff' : theme.dim} />
+              <View style={[styles.categoryIcon, { backgroundColor: paint.bg }]}>
+                <CategoryGlyph set={look.set} id={c.id} size={look.size(52)} color={paint.fg} />
               </View>
               <Text style={[styles.categoryName, { color: active ? theme.text : theme.dim }]} numberOfLines={1}>
                 {c.name}
