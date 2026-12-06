@@ -127,12 +127,12 @@ assets/widget-preview/small.png, medium.png
 
 ## Todo
 
-- [ ] Cài `react-native-android-widget` 0.26.1, plugin, hai ảnh preview
-- [ ] Hai widget Android, có trạng thái khoá và đầu tháng, sáng và tối
-- [ ] `index.ts` với task handler; `main` trỏ về `index.ts`
-- [ ] `render.tsx` và `widget.android.ts` ghi snapshot và cập nhật cả hai cỡ
-- [ ] `modules/widget-pin` và nút "Thêm vào màn hình chính"
-- [ ] Typecheck và lint sạch
+- [x] Cài `react-native-android-widget` 0.26.1, plugin, hai ảnh preview
+- [x] Hai widget Android, có trạng thái khoá và đầu tháng, sáng và tối
+- [x] `index.ts` với task handler; `main` trỏ về `index.ts`
+- [x] `render.tsx` và `widget.android.ts` ghi snapshot và cập nhật cả hai cỡ
+- [x] `modules/widget-pin` và nút "Thêm vào màn hình chính"
+- [x] Typecheck và lint sạch
 
 ## Success criteria
 

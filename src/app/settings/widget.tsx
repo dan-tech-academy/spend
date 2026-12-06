@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { Fragment } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Fragment, useEffect, useState } from 'react';
+import { AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PressableScale } from '@/components/PressableScale';
@@ -9,6 +9,8 @@ import { WidgetPreview } from '@/components/WidgetPreview';
 import { t } from '@/lib/i18n';
 import { usePro } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
+
+import { isSupported } from '../../../modules/widget-pin';
 
 const steps = [t.widgetStep1, t.widgetStep2, t.widgetStep3];
 
@@ -61,11 +63,57 @@ export default function WidgetPage() {
               ))}
             </View>
           </>
+        ) : Platform.OS === 'android' ? (
+          <AddOnAndroid />
         ) : null}
       </ScrollView>
       {Platform.OS === 'ios' && <Grabber />}
     </View>
   );
+}
+
+/** Laid out like the ending without Pro: the steps, then the big button where the launcher can add widgets. */
+function AddOnAndroid() {
+  const theme = useTheme();
+  const supported = usePinSupported();
+  return (
+    <>
+      <Text style={[styles.locked, { color: theme.text }]}>{t.widgetAndroid}</Text>
+      {supported && (
+        <PressableScale
+          to={0.97}
+          accessibilityRole="button"
+          onPress={pinWidget}
+          style={[styles.unlock, { backgroundColor: theme.text }]}>
+          <Text style={[styles.unlockLabel, { color: theme.bg }]}>{t.widgetAdd}</Text>
+        </PressableScale>
+      )}
+    </>
+  );
+}
+
+/** Checked as the page opens and again each time the app comes back, since the launcher may have changed. */
+function usePinSupported() {
+  const [supported, setSupported] = useState(isSupported);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setSupported(isSupported());
+    });
+    return () => subscription.remove();
+  }, []);
+  return supported;
+}
+
+/** A launcher that declines answers false; the steps above the button already say what to do instead. */
+function pinWidget() {
+  // Required in a branch the iOS production build drops, so the Android-only library stays out of it.
+  if (Platform.OS === 'android') {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { requestPinWidget } = require('react-native-android-widget') as typeof import('react-native-android-widget');
+    requestPinWidget({ widgetName: 'SpendMedium' }).catch((e: unknown) => {
+      if (__DEV__) console.warn('Widget pin request failed', e);
+    });
+  }
 }
 
 const styles = StyleSheet.create({
