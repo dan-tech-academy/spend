@@ -122,9 +122,10 @@ export function daysInMonth(d: Date) {
 const monthFmt = new Intl.DateTimeFormat(localeTag, { month: 'long' });
 const dayFmt = new Intl.DateTimeFormat(localeTag, { weekday: 'short', day: 'numeric', month: 'short' });
 
-export function monthLabel(d: Date) {
+/** The year shows unless it is that of `now`; a label made ahead for a later date passes that date. */
+export function monthLabel(d: Date, now = new Date()) {
   const name = vi ? `Tháng ${d.getMonth() + 1}` : monthFmt.format(d);
-  return d.getFullYear() === new Date().getFullYear() ? name : `${name} ${d.getFullYear()}`;
+  return d.getFullYear() === now.getFullYear() ? name : `${name} ${d.getFullYear()}`;
 }
 
 const stampFmt = new Intl.DateTimeFormat(localeTag, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

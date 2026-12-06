@@ -31,14 +31,16 @@ export function isPro() {
   return pro;
 }
 
+/** Calls the listener whenever the flag flips, for code outside React; usePro shares the same listeners. */
+export function subscribePro(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function usePro() {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => pro,
-  );
+  return useSyncExternalStore(subscribePro, () => pro);
 }
 
 /** Store calls of identify run one after another, so a quick sign-out and sign-in cannot interleave. */

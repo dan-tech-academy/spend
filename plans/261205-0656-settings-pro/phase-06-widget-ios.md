@@ -229,11 +229,11 @@ src/app/settings/widget.tsx      Trang widget
 
 ## Todo
 
-- [ ] Cài `expo-widgets` và `@expo/ui`, thêm plugin
-- [ ] `monthLabel(d, now)`; `widget-data.ts` với `propsAt` đúng cho hôm nay, ngày mai, đầu tháng và đầu năm
-- [ ] `SpendWidget.tsx` gồm hàm widget, `initialProps` và `createWidget`; hai cỡ, trạng thái khoá và đầu tháng, sáng và tối
-- [ ] `widget.ios.ts` (timeline 8 entry), `widget.ts`, `WidgetSync`
-- [ ] Hàng Widget, trang widget và `WidgetPreview` với dữ liệu mẫu
+- [x] Cài `expo-widgets` và `@expo/ui`, thêm plugin
+- [x] `monthLabel(d, now)`; `widget-data.ts` với `propsAt` đúng cho hôm nay, ngày mai, đầu tháng và đầu năm
+- [x] `SpendWidget.tsx` gồm hàm widget, `initialProps` và `createWidget`; hai cỡ, trạng thái khoá và đầu tháng, sáng và tối
+- [x] `widget.ios.ts` (timeline 8 entry), `widget.ts`, `WidgetSync`
+- [x] Hàng Widget, trang widget và `WidgetPreview` với dữ liệu mẫu
 - [ ] Typecheck và lint sạch; so với board `Widgets`, `Widget` và `WidgetLocked`
 
 ## Success criteria

@@ -32,7 +32,8 @@ function changed() {
   version += 1;
   listeners.forEach((l) => l());
 }
-function subscribe(l: () => void) {
+/** Calls the listener after every write to the expenses table. */
+export function subscribeExpenses(l: () => void) {
   listeners.add(l);
   return () => {
     listeners.delete(l);
@@ -91,7 +92,7 @@ export type MonthData = { expenses: Expense[]; previous: number };
 /** Expenses of a month, plus last month's total over the same span of days. */
 export function useMonth(month: Date): MonthData | null {
   const db = useSQLiteContext();
-  const v = useSyncExternalStore(subscribe, () => version);
+  const v = useSyncExternalStore(subscribeExpenses, () => version);
   const [data, setData] = useState<MonthData | null>(null);
   const key = `${month.getFullYear()}-${pad(month.getMonth() + 1)}`;
 

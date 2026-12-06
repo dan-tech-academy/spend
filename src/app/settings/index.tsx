@@ -84,6 +84,14 @@ export default function Settings() {
               chevron
               onPress={() => router.push('/settings/icons')}
             />
+            {/* Opens without Pro too, so the widget can be previewed. */}
+            <Row
+              icon={{ ios: 'widget.small', android: 'widgets' }}
+              label={t.widget}
+              pro={!pro}
+              chevron
+              onPress={() => router.push('/settings/widget')}
+            />
           </Card>
         </Section>
         <Section title={t.hapticsMotion}>
