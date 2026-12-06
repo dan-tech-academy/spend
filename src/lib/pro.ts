@@ -26,6 +26,11 @@ function setPro(value: boolean) {
 // Pro belongs to an account, so nothing the store reports while signed out turns it on.
 const read = (info: CustomerInfo) => setPro(customer !== null && PRO in info.entitlements.active);
 
+/** The flag as stored on this phone, for code outside React. */
+export function isPro() {
+  return pro;
+}
+
 export function usePro() {
   return useSyncExternalStore(
     (l) => {

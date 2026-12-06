@@ -92,7 +92,8 @@ export default function Settings() {
               icon={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout' }}
               label={t.signOut}
               danger
-              disabled={blocking}
+              // Dims during an automatic backup too, like the account rows, though that one does not block.
+              disabled={busy !== null}
               onPress={onSignOut}
             />
           </Card>

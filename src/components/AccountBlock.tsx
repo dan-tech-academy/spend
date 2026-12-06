@@ -4,19 +4,21 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 
-import { backup, type BackupInfo, backupInfo, restore } from '@/lib/backup';
+import { scheduleLabels } from '@/lib/auto-backup';
+import { backup, loadBackupInfo, restore, useBackupInfo } from '@/lib/backup';
 import { type BusyKind, isBlocking, runBusy, useBusy } from '@/lib/busy';
 import { countExpenses } from '@/lib/db';
 import { hasClaim, signInWithApple, signInWithGoogle, type UserSnapshot } from '@/lib/firebase';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
+import { usePrefs } from '@/lib/prefs';
 import { PRO, usePro } from '@/lib/pro';
 import { useTheme } from '@/lib/theme';
 
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
-import { Card, Section, SplitRow } from './Settings';
+import { Card, Row, Section, SplitRow } from './Settings';
 
 /**
  * Runs an account task under the shared lock. A task resolving to false was dismissed
@@ -112,22 +114,19 @@ function SignedIn({ user }: { user: UserSnapshot }) {
   const db = useSQLiteContext();
   const pro = usePro();
   const busy = useBusy();
-  const blocking = isBlocking(busy);
-  const [loaded, setLoaded] = useState<{ uid: string; info: BackupInfo | null } | null>(null);
+  const { autoBackup } = usePrefs();
   const [local, setLocal] = useState(() => countExpenses(db));
   const { uid } = user;
-  const info = loaded && loaded.uid === uid ? loaded.info : undefined;
+  const info = useBackupInfo(uid);
+  // An automatic backup is not blocking, yet the rows still dim while it runs.
+  const running = busy !== null;
 
   useEffect(() => {
-    let live = true;
-    // The backup is readable only once the account carries the Pro claim.
-    (pro ? hasClaim(PRO) : Promise.resolve(false))
-      .then((ok) => (ok ? backupInfo() : null))
-      .then((i) => live && setLoaded({ uid, info: i }))
-      .catch(() => live && setLoaded({ uid, info: null }));
-    return () => {
-      live = false;
-    };
+    if (!pro) return;
+    // The backup is readable only once the account carries the Pro claim. Until it loads, Restore stays off.
+    hasClaim(PRO)
+      .then((ok) => (ok ? loadBackupInfo() : null))
+      .catch(() => {});
   }, [uid, pro]);
 
   // Without a name the email leads; without either, the provider does and the second line goes.
@@ -141,7 +140,8 @@ function SignedIn({ user }: { user: UserSnapshot }) {
     }
     void run('backup', async () => {
       if (!(await hasClaim(PRO))) throw new Error('Pro claim missing');
-      setLoaded({ uid, info: await backup(db) });
+      // null means the phone had nothing to back up, which the disabled tile normally rules out.
+      return (await backup(db)) !== null;
     });
   };
 
@@ -157,9 +157,8 @@ function SignedIn({ user }: { user: UserSnapshot }) {
         style: 'destructive',
         onPress: () =>
           void run('restore', async () => {
-            const ok = await restore(db);
+            await restore(db);
             setLocal(countExpenses(db));
-            return ok;
           }),
       },
     ]);
@@ -186,9 +185,10 @@ function SignedIn({ user }: { user: UserSnapshot }) {
             icon: { ios: 'icloud.and.arrow.up.fill', android: 'cloud_upload' },
             label: t.backup,
             pro: !pro,
-            busy: busy === 'backup',
+            // An automatic backup spins here too. A tap meanwhile queues a manual one behind it.
+            busy: busy === 'backup' || busy === 'auto',
             // Without Pro both tiles stay tappable and open Spend Pro.
-            disabled: (pro && local === 0) || (blocking && busy !== 'backup'),
+            disabled: (pro && local === 0) || (running && busy !== 'backup' && busy !== 'auto'),
             onPress: onBackup,
           },
           {
@@ -196,10 +196,20 @@ function SignedIn({ user }: { user: UserSnapshot }) {
             label: t.restore,
             pro: !pro,
             busy: busy === 'restore',
-            disabled: (pro && !info) || (blocking && busy !== 'restore'),
+            disabled: (pro && !info) || (running && busy !== 'restore'),
             onPress: onRestore,
           },
         ]}
+      />
+      {/* Without Pro it shows Off and opens Spend Pro. */}
+      <Row
+        icon={{ ios: 'clock.arrow.circlepath', android: 'update' }}
+        label={t.autoBackup}
+        value={pro ? scheduleLabels[autoBackup] : t.off}
+        pro={!pro}
+        chevron
+        disabled={running}
+        onPress={() => router.push(pro ? '/settings/auto-backup' : '/pro')}
       />
     </Card>
   );

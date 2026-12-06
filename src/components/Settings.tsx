@@ -166,7 +166,7 @@ export function Radio({ selected }: { selected: boolean }) {
   if (!selected) return <View style={[styles.radio, styles.radioRing, { borderColor: theme.faint }]} />;
   return (
     <View style={[styles.radio, { backgroundColor: theme.text }]}>
-      <Icon ios="checkmark" android="check" size={12} color={theme.bg} />
+      <Icon ios="checkmark" android="check" size={11} color={theme.bg} />
     </View>
   );
 }

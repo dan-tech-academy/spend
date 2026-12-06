@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
 import { firstLaunch, Welcome } from '@/components/Welcome';
+import { AutoBackup } from '@/lib/auto-backup';
 import { migrate } from '@/lib/db';
 import { onUser } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
@@ -27,6 +28,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.bg }}>
       <ReducedMotionConfig mode={reduce ? ReduceMotion.Always : ReduceMotion.Never} />
       <SQLiteProvider databaseName="spend.db" onInit={migrate}>
+        <AutoBackup />
         <ThemeProvider value={{ ...base, colors: { ...base.colors, background: theme.bg } }}>
           <View
             style={{ flex: 1 }}

@@ -181,11 +181,11 @@ Mở rộng `busy.ts` của phase 2:
 
 ## Todo
 
-- [ ] `isPro()`
-- [ ] `backup.ts`: làm mới token, meta hợp lệ, `device`, `cloudSync`, `guard`, kho `BackupInfo`
-- [ ] `busy.ts`: hạn 20 giây, mã sở hữu, `isCurrent()`, thao tác tay chờ `'auto'`
-- [ ] `auto-backup.ts` (`isDue`, `canOverwrite`, `runAutoBackup`) và `<AutoBackup />` ở gốc
-- [ ] Hàng Tự động sao lưu và trang chọn lịch
+- [x] `isPro()`
+- [x] `backup.ts`: làm mới token, meta hợp lệ, `device`, `cloudSync`, `guard`, kho `BackupInfo`
+- [x] `busy.ts`: hạn 20 giây, mã sở hữu, `isCurrent()`, thao tác tay chờ `'auto'`
+- [x] `auto-backup.ts` (`isDue`, `canOverwrite`, `runAutoBackup`) và `<AutoBackup />` ở gốc
+- [x] Hàng Tự động sao lưu và trang chọn lịch
 - [ ] Typecheck và lint sạch; so với board `AutoBackup` và `SettingsPro`, cả sáng và tối
 
 ## Success criteria
