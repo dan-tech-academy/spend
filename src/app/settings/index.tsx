@@ -7,8 +7,9 @@ import { useIconSet } from '@/components/CategoryIcon';
 import { PressableScale } from '@/components/PressableScale';
 import { ProMark } from '@/components/ProMark';
 import { Card, Chevron, Grabber, Note, Row, Section } from '@/components/Settings';
-import { isBlocking, useBusy } from '@/lib/busy';
+import { isBlocking, runBusy, useBusy } from '@/lib/busy';
 import { iconSets } from '@/lib/category-sets';
+import { deleteAccount } from '@/lib/delete-account';
 import { signOut, useUser } from '@/lib/firebase';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
@@ -29,7 +30,7 @@ export default function Settings() {
   const reduce = useReduceMotion();
   const phoneReduce = useSystemReduceMotion();
 
-  // A sign-in, backup or restore keeps the sheet up until it lands.
+  // A sign-in, backup, restore or account deletion keeps the sheet up until it lands.
   usePreventRemove(blocking, () => {});
 
   const onSignOut = () => {
@@ -37,6 +38,24 @@ export default function Settings() {
       haptic.error();
       Alert.alert(t.failed);
     });
+  };
+
+  // Dismissing the sign-in dialog ends quietly; any failure leaves the account and gets the alert.
+  const onDelete = () => {
+    Alert.alert(t.deleteTitle, t.deleteBody, [
+      { text: t.cancel, style: 'cancel' },
+      {
+        text: t.delete,
+        style: 'destructive',
+        onPress: () =>
+          void runBusy('delete', () =>
+            deleteAccount().catch(() => {
+              haptic.error();
+              Alert.alert(t.failed);
+            }),
+          ),
+      },
+    ]);
   };
 
   return (
@@ -95,6 +114,14 @@ export default function Settings() {
               // Dims during an automatic backup too, like the account rows, though that one does not block.
               disabled={busy !== null}
               onPress={onSignOut}
+            />
+            <Row
+              icon={{ ios: 'person.fill.badge.minus', android: 'person_remove' }}
+              label={t.deleteAccount}
+              danger
+              busy={busy === 'delete'}
+              disabled={busy !== null}
+              onPress={onDelete}
             />
           </Card>
         )}

@@ -112,6 +112,23 @@ export async function backup(
   return info;
 }
 
+/**
+ * Deletes the account's cloud backup, which needs no Pro, so any account can be deleted.
+ * Parts go by id because listing them needs Pro; backup() drops surplus parts in the batch
+ * that writes the meta, so meta.parts names every part there is.
+ */
+export async function deleteBackup() {
+  const { meta, parts } = refs();
+  const snap = await getDoc(meta);
+  // Parts are only ever written together with the meta, so without it there is nothing to delete.
+  if (!snap.exists()) return;
+  const found = readMeta(snap.data());
+  const batch = writeBatch(meta.firestore);
+  for (let i = 0; i < (found?.parts ?? 0); i++) batch.delete(doc(parts, `${i}`));
+  batch.delete(meta);
+  await batch.commit();
+}
+
 /** Replaces every local expense with the backup. Fails when the cloud holds none. */
 export async function restore(db: SQLiteDatabase) {
   const { user, meta, parts } = refs();

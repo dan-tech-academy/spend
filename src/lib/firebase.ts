@@ -11,9 +11,11 @@ import {
   getReactNativePersistence,
   GoogleAuthProvider,
   initializeAuth,
+  type OAuthCredential,
   OAuthProvider,
   onAuthStateChanged,
   onIdTokenChanged,
+  reauthenticateWithCredential,
   signInWithCredential,
   signOut as firebaseSignOut,
   updateProfile,
@@ -124,14 +126,21 @@ export function currentUser() {
   return firebaseAuth().currentUser;
 }
 
-/** Resolves to false when the person dismisses the provider's dialog. */
-export async function signInWithGoogle() {
+/** Google's account picker, shared by sign-in and re-authentication. Resolves to null when the person dismisses it. */
+async function googleCredential() {
   firebaseApp();
   GoogleSignin.configure({ webClientId: config?.webClientId ?? undefined, iosClientId: config?.iosClientId });
   await GoogleSignin.hasPlayServices();
   const response = await GoogleSignin.signIn();
-  if (!isSuccessResponse(response) || !response.data.idToken) return false;
-  await signInWithCredential(firebaseAuth(), GoogleAuthProvider.credential(response.data.idToken));
+  if (!isSuccessResponse(response) || !response.data.idToken) return null;
+  return GoogleAuthProvider.credential(response.data.idToken);
+}
+
+/** Resolves to false when the person dismisses the provider's dialog. */
+export async function signInWithGoogle() {
+  const credential = await googleCredential();
+  if (!credential) return false;
+  await signInWithCredential(firebaseAuth(), credential);
   return true;
 }
 
@@ -145,35 +154,119 @@ function appleName(name: AppleAuthentication.AppleAuthenticationFullName | null)
   }
 }
 
-/** Resolves to false when the person dismisses Apple's dialog. */
-export async function signInWithApple() {
+type AppleResult = {
+  credential: OAuthCredential;
+  /** Single use and valid for five minutes; revoking the account's Apple token needs it. */
+  authorizationCode: string | null;
+  fullName: AppleAuthentication.AppleAuthenticationFullName | null;
+};
+
+/**
+ * Apple's dialog, shared by sign-in and re-authentication. Resolves to null when the person dismisses it.
+ * Sign-in asks for the name; confirming an account about to be deleted asks for nothing.
+ */
+async function appleCredential(
+  requestedScopes?: AppleAuthentication.AppleAuthenticationScope[],
+): Promise<AppleResult | null> {
   firebaseApp();
   const rawNonce = Crypto.randomUUID();
   const nonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
-  let credential: AppleAuthentication.AppleAuthenticationCredential;
+  let apple: AppleAuthentication.AppleAuthenticationCredential;
   try {
-    // Only the name, which the profile row shows; the email goes unused, so it is not asked for.
-    credential = await AppleAuthentication.signInAsync({
-      nonce,
-      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME],
-    });
+    apple = await AppleAuthentication.signInAsync({ nonce, requestedScopes });
   } catch (e) {
-    if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false;
+    if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return null;
     throw e;
   }
-  const idToken = credential.identityToken;
-  if (!idToken) return false;
-  const { user } = await signInWithCredential(
-    firebaseAuth(),
-    new OAuthProvider('apple.com').credential({ idToken, rawNonce }),
-  );
+  const idToken = apple.identityToken;
+  if (!idToken) return null;
+  return {
+    credential: new OAuthProvider('apple.com').credential({ idToken, rawNonce }),
+    authorizationCode: apple.authorizationCode,
+    fullName: apple.fullName,
+  };
+}
+
+/** Resolves to false when the person dismisses Apple's dialog. */
+export async function signInWithApple() {
+  // Only the name, which the profile row shows; the email goes unused, so it is not asked for.
+  const apple = await appleCredential([AppleAuthentication.AppleAuthenticationScope.FULL_NAME]);
+  if (!apple) return false;
+  const { user } = await signInWithCredential(firebaseAuth(), apple.credential);
   // Apple sends the name only on the first authorization, so it is saved to the account now.
-  const name = appleName(credential.fullName);
+  const name = appleName(apple.fullName);
   if (name && !user.displayName) {
     // The sign-in already succeeded; without a name the profile row shows the provider instead.
     await updateProfile(user, { displayName: name }).catch(() => {});
   }
   return true;
+}
+
+/** What re-authentication leaves for revoking the provider's token; a Google account needs nothing. */
+export type Reauth = { apple?: { authorizationCode: string | null } };
+
+/**
+ * Has the person confirm their account with its provider again, as deleting it needs a recent sign-in.
+ * Resolves to null when they dismiss the dialog. Picking another account rejects with auth/user-mismatch.
+ */
+export async function reauthenticate(): Promise<Reauth | null> {
+  const user = firebaseAuth().currentUser;
+  if (!user) throw new Error('Not signed in');
+  const provider = user.providerData[0]?.providerId;
+  if (provider === 'apple.com') {
+    const apple = await appleCredential();
+    if (!apple) return null;
+    await reauthenticateWithCredential(user, apple.credential);
+    return { apple: { authorizationCode: apple.authorizationCode } };
+  }
+  if (provider === 'google.com') {
+    const credential = await googleCredential();
+    if (!credential) return null;
+    try {
+      await reauthenticateWithCredential(user, credential);
+    } catch (e) {
+      // On Android the picker reuses the last pick until Google Sign-In signs out,
+      // so a wrong pick would come back on every retry.
+      await GoogleSignin.signOut().catch(() => {});
+      throw e;
+    }
+    return {};
+  }
+  throw new Error('Unsupported sign-in provider');
+}
+
+/**
+ * Revokes the Sign in with Apple token of the signed-in account. The JS SDK only revokes access tokens,
+ * which Apple's native dialog never hands out, so this sends the request Firebase's iOS SDK sends for a code.
+ */
+export async function revokeApple(authorizationCode: string) {
+  if (!config?.apiKey) throw new Error('Firebase is not configured');
+  const user = firebaseAuth().currentUser;
+  if (!user) throw new Error('Not signed in');
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v2/accounts:revokeToken?key=${encodeURIComponent(config.apiKey)}`,
+    {
+      method: 'POST',
+      // Sent as the iOS SDK sends it, so a key restricted to the iOS app still accepts the call.
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Ios-Bundle-Identifier': Constants.expoConfig?.ios?.bundleIdentifier ?? '',
+      },
+      body: JSON.stringify({
+        providerId: 'apple.com',
+        tokenType: 'CODE',
+        token: authorizationCode,
+        idToken: await user.getIdToken(),
+      }),
+    },
+  );
+  // fetch resolves on 4xx and 5xx too, so without this a refused revocation would pass unnoticed.
+  if (!res.ok) throw new Error(`revokeToken ${res.status}`);
+}
+
+/** Removes Spend from the Google account's connected apps; needs the Google session reauthenticate opened. */
+export async function revokeGoogle() {
+  await GoogleSignin.revokeAccess();
 }
 
 export async function signOut() {

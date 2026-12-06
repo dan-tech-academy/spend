@@ -50,12 +50,14 @@ type RowProps = {
   chevron?: boolean;
   toggle?: { value: boolean; onChange: (value: boolean) => void };
   danger?: boolean;
+  /** Shows a spinner on the right while the row's task runs; the row stays undimmed and takes no taps. */
+  busy?: boolean;
   disabled?: boolean;
   onPress?: () => void;
 };
 
 /** A Settings row; the right-hand parts are optional and can be combined. */
-export function Row({ icon, label, sub, value, pro, chevron, toggle, danger, disabled, onPress }: RowProps) {
+export function Row({ icon, label, sub, value, pro, chevron, toggle, danger, busy, disabled, onPress }: RowProps) {
   const theme = useTheme();
   const tint = danger ? theme.danger : theme.text;
   const content = (
@@ -73,10 +75,11 @@ export function Row({ icon, label, sub, value, pro, chevron, toggle, danger, dis
           </Text>
         ) : null}
       </View>
-      {value !== undefined || pro || chevron || toggle ? (
+      {value !== undefined || pro || chevron || toggle || busy ? (
         <View style={styles.trailing}>
           {value !== undefined && <Text style={[styles.value, { color: theme.dim }]}>{value}</Text>}
           {pro && <ProPill />}
+          {busy && <ActivityIndicator color={theme.text} />}
           {chevron && <Chevron />}
           {toggle && (
             <Switch
@@ -92,6 +95,13 @@ export function Row({ icon, label, sub, value, pro, chevron, toggle, danger, dis
   );
   const rowStyle = [styles.row, { height: sub ? 58 : 48 }];
 
+  if (busy) {
+    return (
+      <View style={rowStyle} accessible accessibilityState={{ busy }}>
+        {content}
+      </View>
+    );
+  }
   if (!onPress) return <View style={rowStyle}>{content}</View>;
   return (
     <PressableScale

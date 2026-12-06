@@ -211,13 +211,13 @@ if (!res.ok) throw new Error(`revokeToken ${res.status}`);
 ## Todo
 
 - [ ] `firestore.rules` mới, đã thử trong Rules Playground và đã deploy
-- [ ] Helper credential dùng chung; đăng nhập vẫn chạy như cũ
-- [ ] `reauthenticate`, thu hồi token Apple (kiểm `res.ok`) và Google, `deleteBackup`
-- [ ] `delete-account.ts` đúng thứ tự năm bước
-- [ ] Hàng Xóa tài khoản và hộp xác nhận
+- [x] Helper credential dùng chung; đăng nhập vẫn chạy như cũ
+- [x] `reauthenticate`, thu hồi token Apple (kiểm `res.ok`) và Google, `deleteBackup`
+- [x] `delete-account.ts` đúng thứ tự năm bước
+- [x] Hàng Xóa tài khoản và hộp xác nhận
 - [ ] Cách 1 đã thử trên máy; nếu lỗi thì cách 2 đã xong
 - [ ] Các việc ngoài code trong bảng ở trên đã có người nhận
-- [ ] Typecheck và lint sạch
+- [x] Typecheck và lint sạch
 
 ## Success criteria
 
