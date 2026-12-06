@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Widget màn hình chính trên Android"
-status: pending
+status: in-progress
 priority: P2
 effort: "12h"
 dependencies: [6]
@@ -133,6 +133,7 @@ assets/widget-preview/small.png, medium.png
 - [x] `render.tsx` và `widget.android.ts` ghi snapshot và cập nhật cả hai cỡ
 - [x] `modules/widget-pin` và nút "Thêm vào màn hình chính"
 - [x] Typecheck và lint sạch
+- [ ] So với board `Widgets` trên máy Android, cả sáng và tối
 
 ## Success criteria
 

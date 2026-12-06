@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Tự động sao lưu"
-status: pending
+status: in-progress
 priority: P2
 effort: "10h"
 dependencies: [3]
@@ -186,7 +186,8 @@ Mở rộng `busy.ts` của phase 2:
 - [x] `busy.ts`: hạn 20 giây, mã sở hữu, `isCurrent()`, thao tác tay chờ `'auto'`
 - [x] `auto-backup.ts` (`isDue`, `canOverwrite`, `runAutoBackup`) và `<AutoBackup />` ở gốc
 - [x] Hàng Tự động sao lưu và trang chọn lịch
-- [ ] Typecheck và lint sạch; so với board `AutoBackup` và `SettingsPro`, cả sáng và tối
+- [x] Typecheck và lint sạch
+- [ ] So với board `AutoBackup` và `SettingsPro` trên máy, cả sáng và tối
 
 ## Success criteria
 

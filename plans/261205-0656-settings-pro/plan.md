@@ -1,7 +1,7 @@
 ---
 title: "Cài đặt, Spend Pro, bộ icon và widget"
 description: "Thay sheet tài khoản bằng sheet Cài đặt; thêm bộ icon danh mục, tự động sao lưu, xoá tài khoản và widget cho Spend Pro."
-status: pending
+status: in-progress
 priority: P1
 effort: "79h"
 branch: "claude/eloquent-cori-jls9ch"
@@ -30,14 +30,14 @@ Nghiên cứu nền:
 
 | # | Phase | Effort | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
-| 1 | [Nền tảng: cài đặt trên máy, rung, giảm chuyển động, chuỗi](./phase-01-foundation.md) | 6h | — | Pending |
-| 2 | [Sheet Cài đặt, avatar và Spend Pro](./phase-02-settings-sheet.md) | 14h | 1 | Pending |
-| 3 | [Bộ icon danh mục](./phase-03-icon-sets.md) | 7h | 2 | Pending |
-| 4 | [Tự động sao lưu](./phase-04-backup.md) | 10h | 3 | Pending |
-| 5 | [Xóa tài khoản](./phase-05-delete-account.md) | 8h | 4 | Pending |
-| 6 | [Widget màn hình chính trên iOS](./phase-06-widget-ios.md) | 12h | 5 | Pending |
-| 7 | [Widget màn hình chính trên Android](./phase-07-widget-android.md) | 12h | 6 | Pending |
-| 8 | [Kiểm tra trên máy và chuẩn bị phát hành](./phase-08-qa-release.md) | 10h | 1–7 | Pending |
+| 1 | [Nền tảng: cài đặt trên máy, rung, giảm chuyển động, chuỗi](./phase-01-foundation.md) | 6h | — | Code xong, chờ thử trên máy |
+| 2 | [Sheet Cài đặt, avatar và Spend Pro](./phase-02-settings-sheet.md) | 14h | 1 | Code xong, chờ thử trên máy |
+| 3 | [Bộ icon danh mục](./phase-03-icon-sets.md) | 7h | 2 | Code xong, chờ thử trên máy |
+| 4 | [Tự động sao lưu](./phase-04-backup.md) | 10h | 3 | Code xong, chờ thử trên máy |
+| 5 | [Xóa tài khoản](./phase-05-delete-account.md) | 8h | 4 | Code xong, chờ thử trên máy |
+| 6 | [Widget màn hình chính trên iOS](./phase-06-widget-ios.md) | 12h | 5 | Code xong, chờ thử trên máy |
+| 7 | [Widget màn hình chính trên Android](./phase-07-widget-android.md) | 12h | 6 | Code xong, chờ thử trên máy |
+| 8 | [Kiểm tra trên máy và chuẩn bị phát hành](./phase-08-qa-release.md) | 10h | 1–7 | Kiểm tra tĩnh xong, chờ thử trên máy và phát hành |
 
 - Làm theo đúng thứ tự từ 1 đến 8, không làm song song:
   - phase 2, 3, 5 và 6 cùng thêm hàng vào `src/app/settings/index.tsx`, còn phase 4 thêm hàng vào `AccountBlock.tsx` của phase 2;
@@ -198,7 +198,7 @@ Các chỗ sửa đáng chú ý trong lượt rà:
 - [x] Phase 2: thêm trạng thái chưa đăng nhập vào sheet Spend Pro, cùng bước vẽ và duyệt board `ProSignedOut`.
 - [x] Phase 1 và 4: thêm `installId`, `cloudSync` và `canOverwrite`; "Lần gần nhất" hiển thị mốc trên cloud.
 - [x] Phase 5: làm cách 1 trước, cách 2 là phương án dự phòng; bỏ bước xoá customer trên RevenueCat và `REVENUECAT_SECRET_KEY`.
-- [ ] Vẽ board `ProSignedOut` (sáng và tối) trên canvas và chờ duyệt, trước khi code phần đó ở phase 2.
+- [x] Vẽ board `ProSignedOut` (sáng và tối) trên canvas, version `1796527467-72a5`, trước khi code phần đó ở phase 2.
 - [ ] Điền "OAuth code flow configuration" cho Apple trong Firebase trước khi thử cách 1 trên máy (câu hỏi 8).
 
 #### Impact on Phases

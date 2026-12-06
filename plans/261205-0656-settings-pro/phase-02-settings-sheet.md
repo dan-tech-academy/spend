@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Sheet Cài đặt, avatar và Spend Pro"
-status: pending
+status: in-progress
 priority: P1
 effort: "14h"
 dependencies: [1]
@@ -213,7 +213,8 @@ src/lib/busy.ts                 Khoá: mỗi lúc chỉ một tác vụ tài kho
 - [x] Sheet Spend Pro có danh sách quyền lợi, tự đóng khi đã có Pro
 - [x] Sheet Spend Pro có chữ dẫn và hai nút đăng nhập khi chưa đăng nhập (board `ProSignedOut`)
 - [x] Xoá `account.tsx` và chuỗi `expenses`
-- [ ] Typecheck và lint sạch; so với các board ở mục Context trên máy, cả sáng lẫn tối
+- [x] Typecheck và lint sạch
+- [ ] So với các board ở mục Context trên máy, cả sáng lẫn tối
 
 ## Success criteria
 

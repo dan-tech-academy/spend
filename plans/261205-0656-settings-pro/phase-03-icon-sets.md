@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Bộ icon danh mục"
-status: pending
+status: in-progress
 priority: P2
 effort: "7h"
 dependencies: [2]
@@ -172,7 +172,8 @@ Hàng chip 38 và chip 28 theo hàm `at(size, px38)` của bản thiết kế, t
 - [x] Ba chỗ hiển thị danh mục dùng bộ đang chọn
 - [x] Trang Bộ icon và hàng Bộ icon trong Cài đặt
 - [x] Khi chưa có Pro: luôn dùng bộ Mặc định nhưng vẫn nhớ lựa chọn
-- [ ] Typecheck và lint sạch; so với board trên máy, cả sáng và tối
+- [x] Typecheck và lint sạch
+- [ ] So với board trên máy, cả sáng và tối
 
 ## Success criteria
 

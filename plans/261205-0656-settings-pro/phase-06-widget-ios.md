@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Widget màn hình chính trên iOS"
-status: pending
+status: in-progress
 priority: P2
 effort: "12h"
 dependencies: [5]
@@ -234,7 +234,8 @@ src/app/settings/widget.tsx      Trang widget
 - [x] `SpendWidget.tsx` gồm hàm widget, `initialProps` và `createWidget`; hai cỡ, trạng thái khoá và đầu tháng, sáng và tối
 - [x] `widget.ios.ts` (timeline 8 entry), `widget.ts`, `WidgetSync`
 - [x] Hàng Widget, trang widget và `WidgetPreview` với dữ liệu mẫu
-- [ ] Typecheck và lint sạch; so với board `Widgets`, `Widget` và `WidgetLocked`
+- [x] Typecheck và lint sạch
+- [ ] So với board `Widgets`, `Widget` và `WidgetLocked` trên máy
 
 ## Success criteria
 

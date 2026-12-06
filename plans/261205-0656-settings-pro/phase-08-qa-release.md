@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Kiểm tra trên máy và chuẩn bị phát hành"
-status: pending
+status: in-progress
 priority: P1
 effort: "10h"
 dependencies: [1, 2, 3, 4, 5, 6, 7]
@@ -116,11 +116,12 @@ adb shell am start -W -a android.intent.action.VIEW -d spend://expense com.dante
 
 ## Todo
 
-- [ ] Kiểm tra tĩnh sạch
+- [x] Kiểm tra tĩnh sạch
 - [ ] Development build và bản `preview` cho hai nền tảng từ code cuối cùng
 - [ ] Ma trận kiểm tra đã chạy hết; lỗi tìm được đã sửa ở phase tương ứng
 - [ ] Trợ năng
 - [ ] Rules đã deploy; các việc ngoài code đã xong
+- [x] Profile `production` trong `eas.json`
 - [ ] Bản phát hành đã thử qua TestFlight và Play internal testing; phát hành theo đợt
 - [ ] Ảnh trong `docs/`
 

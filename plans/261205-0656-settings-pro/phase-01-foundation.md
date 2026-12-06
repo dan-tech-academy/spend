@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Nền tảng: cài đặt trên máy, rung, giảm chuyển động, chuỗi"
-status: pending
+status: in-progress
 priority: P1
 effort: "6h"
 dependencies: []
@@ -115,7 +115,8 @@ Cài đặt trên máy lưu trong `expo-sqlite/kv-store` và được đọc đ�
 
 ## Todo
 
-- [ ] `eas.json` có profile `development` và `preview`; biến EAS đủ tên; development build chạy trên iOS và Android
+- [x] `eas.json` có profile `development` và `preview`
+- [ ] Biến EAS đủ tên; development build chạy trên iOS và Android
 - [x] `src/lib/prefs.ts` có đủ key, mặc định và xử lý giá trị lạ
 - [x] `src/lib/haptics.ts` xong, 12 lời gọi đã đổi
 - [x] `src/lib/motion.ts` xong, `ReducedMotionConfig` gắn ở gốc
