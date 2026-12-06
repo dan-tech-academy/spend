@@ -5,6 +5,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CategoryGlyph, useCategoryLook } from '@/components/CategoryIcon';
 import { Icon } from '@/components/Icon';
 import { Keypad } from '@/components/Keypad';
 import { PressableScale } from '@/components/PressableScale';
@@ -17,6 +18,7 @@ import { spring, useTheme } from '@/lib/theme';
 
 export default function ExpenseSheet() {
   const theme = useTheme();
+  const look = useCategoryLook();
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const params = useLocalSearchParams<{ id?: string; date?: string }>();
@@ -92,10 +94,11 @@ export default function ExpenseSheet() {
       <View style={styles.categories}>
         {categories.map((c) => {
           const active = c.id === categoryId;
+          const paint = look.pick(c.id, active);
           return (
             <PressableScale key={c.id} style={styles.category} onPress={() => setCategoryId(c.id)}>
-              <View style={[styles.categoryIcon, { backgroundColor: active ? c.color : theme.fill }]}>
-                <Icon ios={c.ios} android={c.android} size={22} color={active ? '#fff' : theme.dim} />
+              <View style={[styles.categoryIcon, { backgroundColor: paint.bg }]}>
+                <CategoryGlyph set={look.set} id={c.id} size={look.size(52)} color={paint.fg} />
               </View>
               <Text style={[styles.categoryName, { color: active ? theme.text : theme.dim }]} numberOfLines={1}>
                 {c.name}

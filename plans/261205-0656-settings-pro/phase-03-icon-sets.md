@@ -166,12 +166,12 @@ Hàng chip 38 và chip 28 theo hàm `at(size, px38)` của bản thiết kế, t
 
 ## Todo
 
-- [ ] Cài `react-native-svg`
-- [ ] `category-glyphs.ts` có 30 glyph đã kiểm giá trị, đầu file ghi nguồn, phiên bản và giấy phép
-- [ ] `category-sets.ts` và `CategoryIcon.tsx`
-- [ ] Ba chỗ hiển thị danh mục dùng bộ đang chọn
-- [ ] Trang Bộ icon và hàng Bộ icon trong Cài đặt
-- [ ] Khi chưa có Pro: luôn dùng bộ Mặc định nhưng vẫn nhớ lựa chọn
+- [x] Cài `react-native-svg`
+- [x] `category-glyphs.ts` có 30 glyph đã kiểm giá trị, đầu file ghi nguồn, phiên bản và giấy phép
+- [x] `category-sets.ts` và `CategoryIcon.tsx`
+- [x] Ba chỗ hiển thị danh mục dùng bộ đang chọn
+- [x] Trang Bộ icon và hàng Bộ icon trong Cài đặt
+- [x] Khi chưa có Pro: luôn dùng bộ Mặc định nhưng vẫn nhớ lựa chọn
 - [ ] Typecheck và lint sạch; so với board trên máy, cả sáng và tối
 
 ## Success criteria

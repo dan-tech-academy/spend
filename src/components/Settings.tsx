@@ -1,8 +1,10 @@
+import { router } from 'expo-router';
 import type { AndroidSymbol } from 'expo-symbols';
 import { Children, Fragment, type ReactNode } from 'react';
 import { ActivityIndicator, type StyleProp, StyleSheet, Switch, Text, View, type ViewStyle } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
+import { t } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 
 import { Icon } from './Icon';
@@ -158,6 +160,36 @@ export function Note({ children }: { children: ReactNode }) {
   return <Text style={[styles.note, { color: theme.dim }]}>{children}</Text>;
 }
 
+/** Selection mark of a choice list: a ring, or a filled disc with a tick when chosen. */
+export function Radio({ selected }: { selected: boolean }) {
+  const theme = useTheme();
+  if (!selected) return <View style={[styles.radio, styles.radioRing, { borderColor: theme.faint }]} />;
+  return (
+    <View style={[styles.radio, { backgroundColor: theme.text }]}>
+      <Icon ios="checkmark" android="check" size={12} color={theme.bg} />
+    </View>
+  );
+}
+
+/** Top of a page inside Settings: a round back button and the centered title. */
+export function PageHeader({ title }: { title: string }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.pageHeader}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={t.back}
+        onPress={() => router.back()}
+        style={[styles.back, { backgroundColor: theme.fill }]}>
+        <Icon ios="chevron.left" android="chevron_left" size={15} color={theme.text} />
+      </PressableScale>
+      <Text accessibilityRole="header" numberOfLines={1} style={[styles.pageTitle, { color: theme.text }]}>
+        {title}
+      </Text>
+    </View>
+  );
+}
+
 /** Drag handle drawn to match the design; the iOS page sheet has none of its own. */
 export function Grabber() {
   const theme = useTheme();
@@ -189,6 +221,20 @@ const styles = StyleSheet.create({
   },
   tileLabel: { flexShrink: 1, fontSize: 16, lineHeight: 20, fontWeight: '500' },
   note: { fontSize: 13, lineHeight: 18, fontWeight: '500', marginTop: 8, marginHorizontal: 6 },
+  radio: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  radioRing: { borderWidth: 2 },
+  pageHeader: { height: 44, marginTop: -4, marginBottom: 12, justifyContent: 'center' },
+  back: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  pageTitle: {
+    position: 'absolute',
+    left: 48,
+    right: 48,
+    top: 11,
+    textAlign: 'center',
+    fontSize: 17,
+    lineHeight: 22,
+    fontWeight: '600',
+  },
   grabber: {
     position: 'absolute',
     top: 9,

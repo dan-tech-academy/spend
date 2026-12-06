@@ -4,15 +4,18 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 
 const vi = getLocales()[0]?.languageCode === 'vi';
 
+/** The ten fixed categories; saved expenses store these ids. */
+export type CategoryId = 'food' | 'coffee' | 'transport' | 'shopping' | 'home' | 'bills' | 'health' | 'fun' | 'learn' | 'other';
+
 export type Category = {
-  id: string;
+  id: CategoryId;
   name: string;
   color: string;
   ios: SFSymbol;
   android: AndroidSymbol;
 };
 
-const c = (id: string, viName: string, enName: string, color: string, ios: SFSymbol, android: AndroidSymbol): Category => ({
+const c = (id: CategoryId, viName: string, enName: string, color: string, ios: SFSymbol, android: AndroidSymbol): Category => ({
   id,
   name: vi ? viName : enName,
   color,
@@ -33,7 +36,8 @@ export const categories: Category[] = [
   c('other', 'Khác', 'Other', '#8E8E93', 'ellipsis', 'more_horiz'),
 ];
 
-const byId = new Map(categories.map((x) => [x.id, x]));
+// Keyed by plain strings, since saved expenses may hold an id this version does not know.
+const byId = new Map<string, Category>(categories.map((x) => [x.id, x]));
 
 export function category(id: string) {
   return byId.get(id) ?? categories[categories.length - 1];

@@ -3,10 +3,12 @@ import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountBlock } from '@/components/AccountBlock';
+import { useIconSet } from '@/components/CategoryIcon';
 import { PressableScale } from '@/components/PressableScale';
 import { ProMark } from '@/components/ProMark';
 import { Card, Chevron, Grabber, Note, Row, Section } from '@/components/Settings';
 import { isBlocking, useBusy } from '@/lib/busy';
+import { iconSets } from '@/lib/category-sets';
 import { signOut, useUser } from '@/lib/firebase';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/lib/i18n';
@@ -22,6 +24,8 @@ export default function Settings() {
   const busy = useBusy();
   const blocking = isBlocking(busy);
   const prefs = usePrefs();
+  const pro = usePro();
+  const iconSet = useIconSet();
   const reduce = useReduceMotion();
   const phoneReduce = useSystemReduceMotion();
 
@@ -50,6 +54,19 @@ export default function Settings() {
         </Text>
         <ProCard />
         <AccountBlock user={user} />
+        <Section title={t.appearance}>
+          <Card>
+            {/* Opens without Pro too, so every set can be previewed. */}
+            <Row
+              icon={{ ios: 'square.grid.2x2.fill', android: 'grid_view' }}
+              label={t.iconSet}
+              value={iconSets[iconSet].name}
+              pro={!pro}
+              chevron
+              onPress={() => router.push('/settings/icons')}
+            />
+          </Card>
+        </Section>
         <Section title={t.hapticsMotion}>
           <Card>
             <Row

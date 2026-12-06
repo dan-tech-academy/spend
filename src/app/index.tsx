@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { Avatar } from '@/components/Avatar';
 import { BarChart } from '@/components/BarChart';
+import { CategoryBadge, useCategoryLook } from '@/components/CategoryIcon';
 import { ExpenseRow } from '@/components/ExpenseRow';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
@@ -197,6 +198,7 @@ export default function Home() {
 
 function CategoryRow({ category, total, ratio, index }: { category: Category; total: number; ratio: number; index: number }) {
   const theme = useTheme();
+  const look = useCategoryLook();
   const width = useSharedValue(0);
 
   useEffect(() => {
@@ -206,16 +208,14 @@ function CategoryRow({ category, total, ratio, index }: { category: Category; to
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 40).duration(260)} style={styles.categoryRow}>
-      <View style={[styles.badge, { backgroundColor: `${category.color}22` }]}>
-        <Icon ios={category.ios} android={category.android} size={18} color={category.color} />
-      </View>
+      <CategoryBadge id={category.id} size={38} />
       <View style={styles.categoryBody}>
         <View style={styles.categoryLine}>
           <Text style={[styles.categoryName, { color: theme.text }]}>{category.name}</Text>
           <Text style={[styles.categoryName, styles.tabular, { color: theme.text }]}>{formatMoney(total)}</Text>
         </View>
         <View style={[styles.track, { backgroundColor: theme.fill }]}>
-          <Animated.View style={[styles.trackFill, { backgroundColor: category.color }, bar]} />
+          <Animated.View style={[styles.trackFill, { backgroundColor: look.bar(category.id) }, bar]} />
         </View>
       </View>
     </Animated.View>
@@ -240,7 +240,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: 22, overflow: 'hidden' },
   categories: { marginTop: 20, paddingVertical: 8 },
   categoryRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 14 },
-  badge: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   categoryBody: { flex: 1, gap: 8 },
   categoryLine: { flexDirection: 'row', justifyContent: 'space-between' },
   categoryName: { fontSize: 16, fontWeight: '500' },
