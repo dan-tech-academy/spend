@@ -13,7 +13,7 @@ created: 2026-12-05
 
 ## Overview
 
-Plan này đưa thiết kế đã duyệt trên canvas vào code. Canvas: version `1796453336-ad1d`, <https://claude.ai/artifact/D3umXJaH4viCFyf1nNNehb>.
+Plan này đưa thiết kế đã duyệt trên canvas vào code. Canvas: version `1796527467-72a5` (bản đã duyệt `1796453336-ad1d` cộng hai board `ProSignedOut`), <https://claude.ai/artifact/D3umXJaH4viCFyf1nNNehb>.
 
 Nội dung chính:
 - Avatar ở Home mở sheet Cài đặt, thay cho sheet tài khoản hiện tại.
@@ -48,7 +48,7 @@ Nghiên cứu nền:
 
 ## Acceptance criteria
 
-- Mọi board của Cài đặt, Spend Pro, bộ icon, tự động sao lưu, xoá tài khoản và widget trên canvas đều có bản tương ứng trên iOS và Android, ở chế độ sáng và tối, tiếng Việt và tiếng Anh. Board `ProSignedOut` được vẽ và duyệt trước khi code phần đó.
+- Mọi board của Cài đặt, Spend Pro, bộ icon, tự động sao lưu, xoá tài khoản và widget trên canvas đều có bản tương ứng trên iOS và Android, ở chế độ sáng và tối, tiếng Việt và tiếng Anh. Board `ProSignedOut` được vẽ trước khi code phần đó.
 - Chưa có Pro:
   - Sao lưu, Khôi phục, Tự động sao lưu và thẻ Spend Pro đều mở sheet Spend Pro;
   - vẫn xem trước được bộ icon và widget.
@@ -83,7 +83,7 @@ Nghiên cứu nền:
   - chỉ ghi đè bản trên cloud do chính máy này sao lưu hoặc khôi phục lần gần nhất, dựa trên `installId` và `cloudSync`;
   - người đã có bản sao lưu từ trước bản cập nhật này phải bấm Sao lưu hoặc Khôi phục một lần trên máy đó, rồi tự động sao lưu mới chạy;
   - "Lần gần nhất" hiển thị mốc của bản trên cloud.
-- **Spend Pro khi chưa đăng nhập:** đăng nhập ngay trong sheet bằng hai nút Apple và Google. Board `ProSignedOut` phải được duyệt trước khi code.
+- **Spend Pro khi chưa đăng nhập:** đăng nhập ngay trong sheet bằng hai nút Apple và Google. Board `ProSignedOut` và `ProSignedOutDark` đã vẽ (canvas `1796527467-72a5`) theo yêu cầu "làm hết theo thiết kế"; người dùng xem lại trên canvas.
 - **Xoá tài khoản:**
   - thứ tự: hỏi xác nhận, đăng nhập lại, thu hồi token, xoá bản sao lưu rồi dọn ngay `cloudSync` và kho `BackupInfo`, `deleteUser`, rồi đăng xuất Google Sign-In;
   - thu hồi token Apple bằng cách gọi REST từ app (cách 1). Thử trên máy mà lỗi thì làm Cloud Function (cách 2) trước khi phát hành;

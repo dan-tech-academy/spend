@@ -17,7 +17,7 @@ dependencies: [1, 2, 3, 4, 5, 6, 7]
 
 ## Context
 
-- Canvas đã duyệt, version `1796453336-ad1d`: <https://claude.ai/artifact/D3umXJaH4viCFyf1nNNehb>
+- Canvas, version `1796527467-72a5` (bản đã duyệt `1796453336-ad1d` cộng hai board `ProSignedOut`): <https://claude.ai/artifact/D3umXJaH4viCFyf1nNNehb>
 - Success criteria của phase 1 đến phase 7.
 - Bảng "Việc cần làm ngoài code" trong [phase 5](./phase-05-delete-account.md).
 

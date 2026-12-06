@@ -21,7 +21,7 @@ dependencies: [1]
 
 - Canvas, trang "Màn hình và trạng thái":
   - nhóm Cài đặt: `Settings`, `SettingsSignedIn`, `SettingsPro`, `SettingsSigningIn`, `SettingsBackingUp`, `SettingsError`, `SettingsDark`, `RestoreConfirm`;
-  - nhóm Pro: `Pro`, `ProLoading`, `ProUnavailable`, `ProNoPurchase`, `ProDark`, và board mới `ProSignedOut` (chưa vẽ, xem mục Sheet Spend Pro);
+  - nhóm Pro: `Pro`, `ProLoading`, `ProUnavailable`, `ProNoPurchase`, `ProDark`, `ProSignedOut` và `ProSignedOutDark` (chưa đăng nhập, xem mục Sheet Spend Pro);
   - Home: `HomeSignedIn`.
 - Canvas, trang "Design system": `DSComponents` (Dòng Cài đặt, Dòng hai ô, Thẻ Spend Pro, Nhãn PRO, công tắc, nút chọn, Avatar), `DSType`, `DSSpacing`.
 - Canvas, trang "Tính năng và quy tắc": cột "Cài đặt và tài khoản" và cột "Spend Pro".
@@ -122,9 +122,10 @@ Thứ tự từ trên xuống:
 - **"Khôi phục giao dịch mua"**: giữ như hiện tại. Không tìm thấy giao dịch thì hiện hộp thoại `t.noPurchase` (`ProNoPurchase`).
 <!-- Updated: Validation Session 1 - đăng nhập ngay trong sheet Spend Pro -->
 - **Chưa đăng nhập** (đã chốt: đăng nhập ngay trong sheet, board `ProSignedOut`):
-  - Trước khi code phần này, vẽ board `ProSignedOut` trên canvas (sáng và tối) và chờ người dùng duyệt.
+  - Board `ProSignedOut` và `ProSignedOutDark` đã có trên canvas (bản `1796527467-72a5`), vẽ theo yêu cầu "làm hết theo thiết kế" của người dùng.
   - Thay nút giá bằng hai nút "Tiếp tục với Apple" (chỉ iOS) và "Tiếp tục với Google", giống hệt nút trong thẻ Cài đặt: cao 56, bo 28, nút đang chạy hiện vòng xoay, nút còn lại mờ. Dùng `runBusy` với kiểu `'apple'` hoặc `'google'`.
-  - Ẩn "Khôi phục giao dịch mua", vì Pro gắn với tài khoản nên phải đăng nhập trước. Board quyết định chữ dẫn phía trên hai nút.
+  - Phía trên hai nút là chữ dẫn `t.proSignIn` 15/20/500 màu `dim`, căn giữa, cách danh sách quyền lợi 24. Nút Apple cách chữ dẫn 14, nút Google cách nút Apple 8 (không có nút Apple thì nút Google cách chữ dẫn 14).
+  - Ẩn "Khôi phục giao dịch mua", vì Pro gắn với tài khoản nên phải đăng nhập trước.
   - Đăng nhập xong: `identify(uid)` chạy như mọi lần đăng nhập, rồi sheet tải gói và hiện nút giá.
 - **Đã có Pro thì đóng sheet.** `pro.tsx` dùng `usePro()` và `useBusy()`. Khi `pro && !isBlocking(busy)` thì gọi `router.back()` một lần (giữ cờ trong `useRef`), bọc trong `requestAnimationFrame` như `pro.tsx:46-47` hiện nay, để `usePreventRemove` kịp nhả trước khi sheet đóng. Phải chờ khoá nhả, vì `buyPro()` và `restorePro()` bật cờ Pro khi tác vụ còn giữ khoá. Trường hợp này xảy ra khi tài khoản vừa đăng nhập đã có Pro, khi mua hoặc khôi phục xong, và khi widget chưa kịp cập nhật mở `spend://pro`. Bỏ lệnh đóng riêng sau khi mua, để sheet không bị đóng hai lần.
 
@@ -181,7 +182,7 @@ src/lib/busy.ts                 Khoá: mỗi lúc chỉ một tác vụ tài kho
   - `src/app/_layout.tsx`, `src/app/index.tsx`, `src/app/pro.tsx`;
   - `src/lib/firebase.ts` (scope và tên Apple, `useUser`);
   - `src/lib/pro.ts` (`identify(null)`);
-  - `src/lib/i18n.ts` (bỏ chuỗi `expenses`, vì chỉ `account.tsx` dùng).
+  - `src/lib/i18n.ts` (thêm chuỗi `proSignIn`; bỏ chuỗi `expenses`, vì chỉ `account.tsx` dùng).
 - Xoá: `src/app/account.tsx`.
 
 ## Steps
@@ -197,7 +198,7 @@ src/lib/busy.ts                 Khoá: mỗi lúc chỉ một tác vụ tài kho
 6. Sửa `index.tsx:116-120`: hiện avatar hoặc nút người, chạm thì mở `/settings`.
 7. Sửa `firebase.ts`: `signInWithApple` thêm scope `FULL_NAME` và lưu tên; `useUser()` nghe `onIdTokenChanged`. Sửa `identify` trong `pro.ts`.
 8. Sửa `pro.tsx`: thêm dấu Spend Pro, dòng mới, danh sách quyền lợi; đổi sang `runBusy` và `isBlocking`; đóng khi `usePro()` là true.
-9. Vẽ board `ProSignedOut` trên canvas và chờ duyệt. Duyệt xong mới thêm hai nút đăng nhập vào `pro.tsx`.
+9. Thêm chữ dẫn và hai nút đăng nhập vào `pro.tsx` theo board `ProSignedOut`.
 10. Xoá `account.tsx` và chuỗi `expenses`. Chạy `grep -rnE "'/account'|name=\"account\"" src`, kết quả phải trống.
 
 ## Todo
@@ -210,7 +211,7 @@ src/lib/busy.ts                 Khoá: mỗi lúc chỉ một tác vụ tài kho
 - [ ] Tên tài khoản Apple (chỉ `FULL_NAME`), `useUser` nghe `onIdTokenChanged`
 - [ ] `identify(null)` luôn tắt cờ Pro
 - [ ] Sheet Spend Pro có danh sách quyền lợi, tự đóng khi đã có Pro
-- [ ] Board `ProSignedOut` đã duyệt; sheet Spend Pro có hai nút đăng nhập khi chưa đăng nhập
+- [ ] Sheet Spend Pro có chữ dẫn và hai nút đăng nhập khi chưa đăng nhập (board `ProSignedOut`)
 - [ ] Xoá `account.tsx` và chuỗi `expenses`
 - [ ] Typecheck và lint sạch; so với các board ở mục Context trên máy, cả sáng lẫn tối
 
